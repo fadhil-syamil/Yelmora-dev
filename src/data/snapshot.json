@@ -1,0 +1,673 @@
+{
+  "generatedAt": "2026-11-25T11:26:23.444Z",
+  "source": "supabase",
+  "categories": [
+    {
+      "id": "social-media-growth",
+      "name": "Social Media Growth",
+      "description": "Layanan optimasi metrik akun media sosial",
+      "sort_order": 0,
+      "active": true
+    },
+    {
+      "id": "lisensi-aplikasi",
+      "name": "Lisensi Aplikasi",
+      "description": "Akses langganan akun aplikasi kreatif & produktivitas",
+      "sort_order": 1,
+      "active": true
+    },
+    {
+      "id": "jasa-edit-foto-video",
+      "name": "Jasa Edit Foto & Video",
+      "description": "Jasa konsultasi & editing konten visual profesional",
+      "sort_order": 2,
+      "active": true
+    }
+  ],
+  "services": [
+    {
+      "id": "ig-followers",
+      "category_id": "social-media-growth",
+      "category": "Social Media Growth",
+      "name": "IG Followers",
+      "description": "Layanan penambahan followers Instagram. Akun target wajib bersifat publik dan tidak boleh mengganti username selama proses pesanan berjalan. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "priceType": "per1000",
+      "price": 17000,
+      "min": 100,
+      "max": 50000,
+      "eta": "1–24 jam",
+      "warranty": "Refill 30 hari",
+      "badges": [
+        "Refill 30 Hari"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Akun target harus publik",
+        "Jangan ganti username selama proses",
+        "Refill hanya dalam masa garansi"
+      ],
+      "needsInfo": "Link atau username target",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 0,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "ig-likes",
+      "category_id": "social-media-growth",
+      "category": "Social Media Growth",
+      "name": "IG Likes",
+      "description": "Layanan likes untuk postingan Instagram. Postingan target wajib publik. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "priceType": "per1000",
+      "price": 14000,
+      "min": 100,
+      "max": 100000,
+      "eta": "1–12 jam",
+      "warranty": "Refill 30 hari",
+      "badges": [
+        "Refill 30 Hari"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Postingan harus publik",
+        "Refill hanya dalam masa garansi"
+      ],
+      "needsInfo": "Link postingan target",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 1,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "ig-views",
+      "category_id": "social-media-growth",
+      "category": "Social Media Growth",
+      "name": "IG Views",
+      "description": "Layanan penambahan views untuk video atau Reels Instagram. Video target harus publik. Layanan views bersifat langsung tanpa garansi refill.",
+      "priceType": "per1000",
+      "price": 1000,
+      "min": 5000,
+      "max": 1000000,
+      "eta": "1–6 jam",
+      "warranty": "Tanpa garansi",
+      "badges": [
+        "Tanpa Garansi"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Video/Reels harus publik",
+        "Tidak ada refill"
+      ],
+      "needsInfo": "Link Reels / video target",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 2,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "tiktok-followers",
+      "category_id": "social-media-growth",
+      "category": "Social Media Growth",
+      "name": "TikTok Followers",
+      "description": "Layanan penambahan followers akun TikTok. Akun target wajib publik dan tidak di-private selama proses. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "priceType": "per1000",
+      "price": 62000,
+      "min": 100,
+      "max": 50000,
+      "eta": "1–24 jam",
+      "warranty": "Refill 30 hari",
+      "badges": [
+        "Refill 30 Hari"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Akun target harus publik",
+        "Jangan ganti username selama proses",
+        "Refill hanya dalam masa garansi"
+      ],
+      "needsInfo": "Link profil atau username TikTok",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 3,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "tiktok-likes",
+      "category_id": "social-media-growth",
+      "category": "Social Media Growth",
+      "name": "TikTok Likes",
+      "description": "Layanan likes untuk konten video TikTok. Video target wajib publik. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "priceType": "per1000",
+      "price": 28000,
+      "min": 100,
+      "max": 100000,
+      "eta": "1–12 jam",
+      "warranty": "Refill 30 hari",
+      "badges": [
+        "Refill 30 Hari"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Video target harus publik",
+        "Refill hanya dalam masa garansi"
+      ],
+      "needsInfo": "Link video TikTok target",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 4,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "tiktok-views",
+      "category_id": "social-media-growth",
+      "category": "Social Media Growth",
+      "name": "TikTok Views",
+      "description": "Layanan penambahan views video TikTok. Video target wajib publik. Layanan views bersifat langsung tanpa garansi refill.",
+      "priceType": "per1000",
+      "price": 2500,
+      "min": 2000,
+      "max": 1000000,
+      "eta": "1–6 jam",
+      "warranty": "Tanpa garansi",
+      "badges": [
+        "Tanpa Garansi"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Video target harus publik",
+        "Tidak ada refill"
+      ],
+      "needsInfo": "Link video TikTok target",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 5,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "youtube-views",
+      "category_id": "social-media-growth",
+      "category": "Social Media Growth",
+      "name": "YouTube Views",
+      "description": "Layanan penambahan views video YouTube. Video target wajib publik dan tidak memiliki batasan penayangan. Refill berlaku sesuai ketentuan layanan.",
+      "priceType": "per1000",
+      "price": 23000,
+      "min": 1000,
+      "max": 1000000,
+      "eta": "1–48 jam",
+      "warranty": "Refill sesuai ketentuan layanan",
+      "badges": [
+        "Refill Bersyarat"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Video harus publik & embedding aktif",
+        "Refill sesuai ketentuan layanan"
+      ],
+      "needsInfo": "Link video YouTube",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 6,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "capcut-pro-7d",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "CapCut Pro Private 7 Hari",
+      "description": "Akun CapCut Pro tipe private (1 akun 1 pengguna) durasi 7 hari. Akses fitur editing premium tanpa watermark.",
+      "priceType": "fixed",
+      "price": 6500,
+      "min": 1,
+      "max": 10,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "Private",
+        "7 Hari"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Akun private",
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 7,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "capcut-pro-30d",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "CapCut Pro Private 30 Hari",
+      "description": "Akun CapCut Pro tipe private (1 akun 1 pengguna) durasi 30 hari. Akses lengkap fitur pro dan cloud editing.",
+      "priceType": "fixed",
+      "price": 24000,
+      "min": 1,
+      "max": 10,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "Private",
+        "Populer",
+        "30 Hari"
+      ],
+      "popular": true,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Akun private",
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 8,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "canva-pro-1m",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "Canva Pro 1 Bulan",
+      "description": "Akses Canva Pro durasi 1 bulan via undangan tim / akun. Akses jutaan aset premium, template, dan brand kit.",
+      "priceType": "fixed",
+      "price": 4500,
+      "min": 1,
+      "max": 10,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "1 Bulan"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 9,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "alight-motion-pro-1m",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "Alight Motion Pro 1 Bulan",
+      "description": "Akun Alight Motion Pro durasi aktif 1 bulan untuk mobile editor. Ekspor tanpa watermark dan buka semua preset.",
+      "priceType": "fixed",
+      "price": 3000,
+      "min": 1,
+      "max": 10,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "1 Bulan"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 10,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "spotify-premium-1m",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "Spotify Premium 1 Bulan",
+      "description": "Langganan Spotify Premium durasi 1 bulan. Dengarkan musik tanpa jeda iklan, skip tanpa batas, dan unduh lagu offline.",
+      "priceType": "fixed",
+      "price": 30000,
+      "min": 1,
+      "max": 5,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "1 Bulan"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "Email akun Spotify",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 11,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "netflix-sharing-1m",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "Netflix Sharing 1 Bulan",
+      "description": "Akses streaming Netflix durasi 1 bulan tipe profil sharing (1 perangkat per pengguna).",
+      "priceType": "fixed",
+      "price": 30000,
+      "min": 1,
+      "max": 2,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "Sharing",
+        "1 Bulan"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "1 perangkat",
+        "Tidak boleh VPN",
+        "Tidak boleh ganti email/password",
+        "Pelanggaran = garansi hangus"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 12,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "getcontact-premium-1m",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "Getcontact Premium 1 Bulan",
+      "description": "Akses Getcontact Premium durasi 1 bulan. Cek identitas nomor penelepon dan lihat penanda tag profil.",
+      "priceType": "fixed",
+      "price": 12000,
+      "min": 1,
+      "max": 5,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "1 Bulan"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 13,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "zoom-pro-1m",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "Zoom Pro 1 Bulan",
+      "description": "Akun Zoom Pro durasi aktif 1 bulan. Meeting tanpa batas 40 menit hingga 100 peserta dan penyimpanan rekaman cloud.",
+      "priceType": "fixed",
+      "price": 15000,
+      "min": 1,
+      "max": 5,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "1 Bulan"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 14,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "paket-editor",
+      "category_id": "lisensi-aplikasi",
+      "category": "Lisensi Aplikasi",
+      "name": "Paket Editor",
+      "description": "Paket bundel hemat: CapCut Pro Private 30 hari + Canva Pro 1 bulan + Alight Motion Pro 1 bulan. Hemat otomatis dari total harga satuan Rp 31.500.",
+      "priceType": "fixed",
+      "price": 28000,
+      "min": 1,
+      "max": 5,
+      "eta": "10–30 menit",
+      "warranty": "Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan",
+      "badges": [
+        "Paket Hemat",
+        "Populer"
+      ],
+      "popular": true,
+      "active": true,
+      "payment": "di awal",
+      "rules": [
+        "Garansi ganti/refund jika gagal login selama masa aktif"
+      ],
+      "needsInfo": "",
+      "processingHours": "08.00-22.00 WIB",
+      "image": null,
+      "sort_order": 15,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "edit-video-reels",
+      "category_id": "jasa-edit-foto-video",
+      "category": "Jasa Edit Foto & Video",
+      "name": "Edit Video & Reels",
+      "description": "Jasa editing video pendek Reels, TikTok, atau Shorts. Alur: kirim brief & materi, dapat penawaran harga & estimasi, pembayaran, pengerjaan & revisi, file final selesai.",
+      "priceType": "consult",
+      "price": 0,
+      "min": 1,
+      "max": 1,
+      "eta": "1–3 hari kerja",
+      "warranty": "1x revisi gratis sesuai brief",
+      "badges": [
+        "Konsultasi"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "setelah disetujui",
+      "rules": [
+        "Kirim brief materi video yang jelas",
+        "Revisi mengacu pada materi awal"
+      ],
+      "needsInfo": "Brief video & materi aset",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 16,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    },
+    {
+      "id": "edit-foto-produk",
+      "category_id": "jasa-edit-foto-video",
+      "category": "Jasa Edit Foto & Video",
+      "name": "Edit Foto Produk",
+      "description": "Jasa pembersihan background, perapihan warna, dan retouch foto produk katalog olshop. Alur: kirim foto & brief, dapat penawaran harga & estimasi, pembayaran, pengerjaan & revisi, file siap pakai selesai.",
+      "priceType": "consult",
+      "price": 0,
+      "min": 1,
+      "max": 1,
+      "eta": "1–2 hari kerja",
+      "warranty": "1x revisi minor gratis",
+      "badges": [
+        "Konsultasi"
+      ],
+      "popular": false,
+      "active": true,
+      "payment": "setelah disetujui",
+      "rules": [
+        "Kirim foto mentah resolusi memadai",
+        "Revisi minor gratis"
+      ],
+      "needsInfo": "Foto produk & referensi gaya",
+      "processingHours": "",
+      "image": null,
+      "sort_order": 17,
+      "updated_at": "2026-11-25T11:26:02.451579+00:00"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "paket-editor",
+      "name": "Paket Editor",
+      "description": "CapCut Pro 30 hari + Canva Pro 1 bulan + Alight Motion Pro 1 bulan",
+      "price": 28000,
+      "items": [
+        "capcut-pro-30d",
+        "canva-pro-1m",
+        "alight-motion-pro-1m"
+      ],
+      "sort_order": 0,
+      "active": true
+    }
+  ],
+  "portfolioItems": [],
+  "testimonials": [],
+  "siteSettings": {
+    "warranty": {
+      "intro": "Garansi di halaman ini berlaku kalau nama, isi, dan durasinya masih sama seperti yang tertulis di daftar layanan.",
+      "points": [
+        {
+          "body": "Layanan growth bergaransi dapat diajukan refill jika mengalami penurunan selama masa garansi aktif.",
+          "title": "Refill dalam masa garansi"
+        },
+        {
+          "body": "Ganti atau refund diberikan apabila akun gagal login selama masa aktif dan mematuhi ketentuan pemakaian.",
+          "title": "Garansi akun lisensi"
+        },
+        {
+          "body": "Layanan berbasis views bersifat sekali proses tanpa garansi refill.",
+          "title": "Layanan views tanpa garansi"
+        },
+        {
+          "body": "Pelanggaran aturan seperti pemakaian VPN pada akun sharing dapat menghanguskan garansi.",
+          "title": "Ketentuan pemakaian wajib dipatuhi"
+        }
+      ]
+    },
+    "hero": {
+      "body": "Dari lisensi aplikasi, social media growth, sampai jasa edit foto & video — semuanya bisa dipesan langsung dari halaman ini. Harga tertera di depan, garansi ditulis jelas, tidak ada checkout yang bikin ribet.",
+      "eyebrow": "Studio digital buat kreator, UMKM, dan olshop",
+      "headline": "Konten rapi, follower naik, olshop tetap jalan.",
+      "ctaPrimary": "Lihat daftar layanan",
+      "highlights": [
+        {
+          "label": "Harga",
+          "value": "Tertera di halaman ini"
+        },
+        {
+          "label": "Pembayaran",
+          "value": "Jelas per layanan"
+        },
+        {
+          "label": "Garansi",
+          "value": "Tulis per layanan"
+        }
+      ],
+      "ctaSecondary": "Chat WhatsApp"
+    },
+    "orderSteps": [
+      {
+        "body": "Cek harga, durasi, dan garansinya di daftar layanan. Kalau butuh jumlah tertentu, atur jumlahnya.",
+        "title": "Pilih layanan"
+      },
+      {
+        "body": "Klik tombol Pesan Sekarang, lalu isi nama, nomor WhatsApp, jumlah, dan catatan kebutuhan. Total harga langsung terhitung.",
+        "title": "Isi form pemesanan"
+      },
+      {
+        "body": "Pesanan masuk ke daftar kami lengkap dengan kode pesanan. Kami verifikasi ketersediaan dan detail target, lalu kabari lewat WhatsApp.",
+        "title": "Konfirmasi & Proses"
+      }
+    ],
+    "footer": {
+      "note": "Dibuat untuk kreator, UMKM, dan toko online yang mau urus konten tanpa ribet.",
+      "year": 2026
+    },
+    "sections": [
+      {
+        "id": "layanan",
+        "label": "Layanan"
+      },
+      {
+        "id": "cara-order",
+        "label": "Cara Order"
+      },
+      {
+        "id": "garansi",
+        "label": "Garansi"
+      },
+      {
+        "id": "faq",
+        "label": "FAQ"
+      },
+      {
+        "id": "kontak",
+        "nav": false,
+        "label": "Kontak"
+      }
+    ],
+    "brand": "Yelmora",
+    "tagline": "Layanan digital untuk kreator, UMKM, dan olshop",
+    "description": "Yelmora menyediakan jasa social media growth, edit foto & video, serta lisensi aplikasi. Harga terbuka, pesan langsung dari halaman ini.",
+    "whatsapp": "6285180835846",
+    "instagram": "yelmora",
+    "siteUrl": "https://namadomain.com",
+    "addressLine": "Bandung, Indonesia",
+    "announcement": "",
+    "faq": [
+      {
+        "a": "Pilih layanan yang cocok, atur jumlahnya kalau perlu, lalu klik tombol Pesan Sekarang. Isi nama, nomor WhatsApp, jumlah, dan catatan kebutuhan. Pesanan langsung masuk ke daftar kami dengan kode pesanan, dan total harganya sudah dihitung otomatis.",
+        "q": "Bagaimana cara pesan?"
+      },
+      {
+        "a": "Setiap layanan menuliskan estimasi durasinya sendiri, mulai dari instan sampai 3 hari kerja. Durasi yang tertera sudah memperhitungkan hari paling sibuk.",
+        "q": "Berapa lama pengerjaannya?"
+      },
+      {
+        "a": "Kirim catatan revisi lewat WhatsApp. Garansi tertulis di tiap layanan, jadi bebas revisi minor sesuai ketentuan di sana.",
+        "q": "Kalau hasilnya kurang sesuai gimana?"
+      },
+      {
+        "a": "Transfer bank atau e-wallet. Pembayaran dilakukan sesuai ketentuan pada tiap layanan (di awal untuk lisensi/growth, atau setelah disetujui untuk jasa konsultasi/edit).",
+        "q": "Pembayarannya bagaimana?"
+      },
+      {
+        "a": "Belum. Harga yang tertera adalah harga layanan. Biaya transfer/admin ditambahkan kalau memang diperlukan, dan sudah dikonfirmasi dulu sebelum bayar.",
+        "q": "Harga di halaman ini sudah termasuk pajak?"
+      },
+      {
+        "a": "Bisa. Kirim detail lewat WhatsApp, nanti kami hitung dan kabari berapa biayanya atau bagaimana cara pengerjaannya.",
+        "q": "Bisa request di luar daftar layanan?"
+      }
+    ],
+    "testimonials": []
+  }
+}

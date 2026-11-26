@@ -1,0 +1,300 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   DESIGN TOKENS
+   Semua warna di halaman ini berasal dari sampling pixel ./Logo.png
+   (lihat README bagian "Warna"). Ganti nilainya di satu tempat saja.
+
+   Ramp logo yang dipakai:
+     #022553  navy core   -> warna paling sering di logo (33.524 piksel)
+     #032B63  navy
+     #04387E  navy muda
+     #04459A  biru
+     #09AEF4  biru terang (puncak frekuensi di ramp)
+     #07DDF7  cyan
+   ========================================================================== */
+
+@theme {
+  /* ---- Brand ramp ---- */
+  --color-navy-950: #021d45;
+  --color-navy-900: #022553;
+  --color-navy-800: #032b63;
+  --color-navy-700: #04387e;
+  --color-blue-600: #04459a;
+  --color-blue-500: #0767c4;
+  --color-sky-400: #09aef4;
+  --color-cyan-300: #07ddf7;
+
+  /* ---- Netral, diturunkan dari navy logo (bukan abu murni) ---- */
+  --color-ink-900: #061a31;
+  --color-ink-700: #22354f;
+  --color-ink-600: #3d5273;
+  --color-ink-500: #5c6f8c;
+  --color-line-300: #d5deea;
+  --color-line-200: #e7edf5;
+  --color-paper: #f7f9fc;
+  --color-panel-navy: #0a2750;
+
+  /* ---- Teks di atas latar navy (semua lolos WCAG AA) ---- */
+  --color-on-navy: #f2f7fb;
+  --color-on-navy-dim: #c2d4e6;
+  --color-on-navy-faint: #93a9c2;
+
+  /* ---- Alert / pesan error ---- */
+  --color-alert-600: #b42318;
+
+  /* ---- Aksen kategori (tint dari cyan logo, tetap satu keluarga) ---- */
+  --color-accent-growth: #07ddf7;
+  --color-accent-media: #52c4f8;
+  --color-accent-licence: #9fd3f9;
+
+  /* ---- Radius: kecil sampai sedang, konsisten ---- */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+
+  /* ---- Bayangan sangat tipis dan konsisten ---- */
+  --shadow-soft: 0 1px 2px rgb(6 26 49 / 0.05);
+  --shadow-card: 0 1px 1px rgb(6 26 49 / 0.04), 0 8px 20px -18px rgb(6 26 49 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(6 26 49 / 0.06), 0 22px 40px -26px rgb(2 29 69 / 0.5);
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 30px 60px -34px rgb(2 29 69 / 0.6);
+
+  /* ---- Skala tipografi ---- */
+  --text-display: clamp(2.5rem, 6.2vw, 4rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.035em;
+
+  --text-h2: clamp(1.8rem, 3.6vw, 2.85rem);
+  --text-h2--line-height: 1.02;
+  --text-h2--letter-spacing: -0.028em;
+
+  --text-h3: clamp(1.25rem, 2vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.02em;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.16em;
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.35;
+  --text-meta--letter-spacing: -0.005em;
+}
+
+/* Font pairing: heading pakai Bricolage Grotesque, body pakai Instrument Sans.
+   keduanya self-hosted, jadi tidak ada request ke server Google. */
+@theme inline {
+  --font-display: var(--font-bricolage), 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  /* Serif italic — hanya untuk satu kata aksen di tiap judul section. */
+  --font-serif: var(--font-instrument-serif), 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+/* --------------------------------------------------------------------------
+   WARNA SEMANTIK PER SECTION
+   Setiap section menandai dirinya dengan data-theme="dark" | "light".
+   Token di bawah ikut berubah mengikuti section, jadi komponen cukup menulis
+   text-fg / text-fg-dim / border-hairline tanpa tahu warna latar specifics.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-fg: var(--theme-fg);
+  --color-fg-dim: var(--theme-fg-dim);
+  --color-fg-faint: var(--theme-fg-faint);
+  --color-hairline: var(--theme-hairline);
+  --color-theme-accent: var(--theme-accent);
+}
+
+:root {
+  --theme-fg: var(--color-ink-900);
+  --theme-fg-dim: var(--color-ink-600);
+  --theme-fg-faint: var(--color-ink-500);
+  --theme-hairline: var(--color-line-300);
+  --theme-accent: var(--color-blue-600);
+}
+
+[data-theme='dark'] {
+  --theme-fg: var(--color-on-navy);
+  --theme-fg-dim: var(--color-on-navy-dim);
+  --theme-fg-faint: var(--color-on-navy-faint);
+  --theme-hairline: rgb(255 255 255 / 0.14);
+  --theme-accent: var(--color-cyan-300);
+}
+
+[data-theme='light'] {
+  --theme-fg: var(--color-ink-900);
+  --theme-fg-dim: var(--color-ink-600);
+  --theme-fg-faint: var(--color-ink-500);
+  --theme-hairline: var(--color-line-300);
+  --theme-accent: var(--color-blue-600);
+}
+
+/* Gradient navy -> biru. Sengaja tidak sampai cyan: teks putih di atas
+   cyan hanya dapat kontras 1,5:1 dan akan gagal WCAG AA. */
+@utility gradient-brand {
+  background-image: linear-gradient(135deg, var(--color-navy-800) 0%, var(--color-blue-500) 100%);
+}
+
+/* Aksen kecil: garis highlight cyan. */
+@utility gradient-cyan {
+  background-image: linear-gradient(90deg, var(--color-cyan-300) 0%, var(--color-sky-400) 100%);
+}
+
+/* Border kartu Populer: garis tipis navy -> cyan (aksen, bukan latar besar). */
+@utility gradient-border-popular {
+  border-image: linear-gradient(135deg, var(--color-navy-800) 0%, var(--color-cyan-300) 100%) 1;
+}
+
+/* Teks angka besar dengan garis tepi (outline), seperti stempel. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke-width: 1.4px;
+  -webkit-text-stroke-color: var(--outline-stroke, var(--color-cyan-300));
+}
+
+/* Garis grid tipis untuk latar gelap. */
+@utility bg-grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 76px 76px;
+}
+
+/* Tekstur noise halus (SVG turbulence, satu kali raster). */
+@utility bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Strip berjalan tipis berisi nama layanan. */
+@utility animate-marquee {
+  animation: marquee-scroll 42s linear infinite;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink-700);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink-900);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-cyan-300);
+    color: var(--color-navy-950);
+  }
+
+  /* Panah default <summary> dibuang, ikon sendiri yang dipakai. */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue-600);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Di latar navy, ring fokus dibuat terang supaya tetap kelihatan. */
+  .on-navy :focus-visible {
+    outline-color: var(--color-cyan-300);
+  }
+}
+
+/* ==========================================================================
+   REVEAL SAAT SCROLL
+   .js ditambahkan oleh script kecil di <head>. Kalau JS dimatikan, class .js
+   tidak pernah ada dan semua konten tetap terlihat.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Kartu layanan (Motion): state awal disembunyikan lewat CSS, bukan
+     style inline, jadi HTML tetap terbaca kalau JS belum jalan. */
+  html.js [data-motion-card] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  html.js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Jaring pengaman: kalau observer tidak sempat jalan (mis. bundel JS gagal
+     dimuat), semua konten dimunculkan daripada dibiarkan tak terlihat. */
+  html.no-reveal [data-reveal],
+  html.no-reveal [data-motion-card] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tanpa JavaScript sama sekali: isi FAQ tetap dibuka supaya jawabannya
+   tetap bisa dibaca (tombolnya memang tidak bisa dipakai). */
+html:not(.js) [data-faq-panel] {
+  height: auto !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Strip berjalan berhenti dan hanya menampilkan daftar sekali. */
+  [data-marquee-duplicate] {
+    display: none !important;
+  }
+}
