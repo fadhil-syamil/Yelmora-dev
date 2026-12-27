@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { applyRemote, type AppSite, type Service } from '@/lib/data';
+import { applyRemote, type AppSite, type Bundle, type Service } from '@/lib/data';
 import { fetchRemoteData, isSupabaseConfigured } from '@/lib/supabase';
 
 type DataContextValue = {
@@ -16,6 +16,8 @@ type DataContextValue = {
   site: AppSite;
   /** Daftar layanan. */
   services: Service[];
+  /** Daftar paket hemat. */
+  bundles: Bundle[];
   /** True kalau data live dari Supabase sudah masuk. */
   isLive: boolean;
   /** True kalau Supabase belum dikonfigurasi (pakai data statis). */
@@ -35,14 +37,17 @@ const DataContext = createContext<DataContextValue | null>(null);
 export function DataProvider({
   initialSite,
   initialServices,
+  initialBundles,
   children,
 }: {
   initialSite: AppSite;
   initialServices: Service[];
+  initialBundles: Bundle[];
   children: ReactNode;
 }) {
   const [site, setSite] = useState(initialSite);
   const [services, setServices] = useState(initialServices);
+  const [bundles, setBundles] = useState(initialBundles);
   const [isLive, setIsLive] = useState(false);
   const [isOffline, setIsOffline] = useState(!isSupabaseConfigured());
 
@@ -57,6 +62,7 @@ export function DataProvider({
         const next = applyRemote(snapshot);
         setSite(next.site);
         setServices(next.services);
+        setBundles(next.bundles);
         setIsLive(true);
       })
       .catch(() => {
@@ -70,8 +76,8 @@ export function DataProvider({
   }, []);
 
   const value = useMemo(
-    () => ({ site, services, isLive, isOffline }),
-    [site, services, isLive, isOffline],
+    () => ({ site, services, bundles, isLive, isOffline }),
+    [site, services, bundles, isLive, isOffline],
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
@@ -93,4 +99,9 @@ export function useSite(): AppSite {
 /** Daftar layanan saja. */
 export function useServices(): Service[] {
   return useData().services;
+}
+
+/** Daftar paket hemat saja. */
+export function useBundles(): Bundle[] {
+  return useData().bundles;
 }

@@ -100,37 +100,3 @@ export function PhoneMockup({ className = '' }: { className?: string }) {
     </svg>
   );
 }
-
-export function TrendCard({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 132 92" aria-hidden className={className}>
-      <defs>
-        <linearGradient id="tc-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#07DDF7" stopOpacity="0.42" />
-          <stop offset="100%" stopColor="#07DDF7" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-
-      <g stroke="rgba(255,255,255,0.1)" strokeWidth="1">
-        <line x1="10" y1="24" x2="122" y2="24" />
-        <line x1="10" y1="46" x2="122" y2="46" />
-        <line x1="10" y1="68" x2="122" y2="68" />
-      </g>
-
-      <path
-        d="M10 74 L30 70 L48 72 L66 56 L84 50 L100 34 L122 22 L122 84 L10 84 Z"
-        fill="url(#tc-fill)"
-      />
-      <path
-        d="M10 74 L30 70 L48 72 L66 56 L84 50 L100 34 L122 22"
-        fill="none"
-        stroke="#07DDF7"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="122" cy="22" r="3.5" fill="#07DDF7" />
-      <circle cx="122" cy="22" r="7" fill="none" stroke="#07DDF7" strokeOpacity="0.35" />
-    </svg>
-  );
-}

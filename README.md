@@ -291,7 +291,8 @@ juga tombol CS di Hero, Header, CTA band, dan Footer.
 
 | File | Isi |
 |---|---|
-| `src/lib/orders.ts` | Tipe `OrderRow`, label & warna status, validasi WA, hitung total, kirim pesanan |
+| `src/lib/orders.ts` | Tipe `OrderRow`, validasi WA, hitung total, kirim pesanan, cek status |
+| `src/lib/order-status.ts` | SATU tempat semua label & warna status pesanan |
 | `src/components/order-modal.tsx` | Modal form pemesanan (validasi, loading, error, panel sukses) |
 | `src/components/service-card.tsx` | Tombol "Pesan Sekarang" membuka modal; tombol consult tetap WA |
 | `src/app/admin/page.tsx` | Tab **Pesanan**: tabel/kartu, badge status, ubah status, tombol hubungi WA |
@@ -320,6 +321,8 @@ create table if not exists public.orders (
   code              text not null,
   service_id        text references public.services (id) on delete set null,
   service_name      text not null,
+  bundle_id         text references public.bundles (id) on delete set null,
+  bundle_name       text not null default '',
   qty               integer not null default 1 check (qty >= 1),
   unit_price        integer not null default 0 check (unit_price >= 0),
   total_price       integer not null default 0 check (total_price >= 0),
@@ -327,16 +330,46 @@ create table if not exists public.orders (
   customer_whatsapp text not null,
   customer_email    text not null default '',
   notes             text not null default '',
+  public_note       text,
+  admin_note        text,
   status            text not null default 'pending'
-                    check (status in ('pending','processing','completed','cancelled')),
+                    check (status in ('pending','awaiting_payment','paid','processing','completed','cancelled')),
   payment_status    text not null default 'pending',
   created_at        timestamptz not null default now(),
   updated_at        timestamptz not null default now()
 );
-
-alter table public.orders alter column code set default
-  ('ORD-' || to_char(now(),'YYYYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,4)));
 ```
+
+Kode pesanan dibuat server lewat fungsi `generate_order_code()`: bagian acaknya
+8 karakter dari abjad **tanpa** huruf/angka yang gampang tertukar (tidak ada
+`0/O` dan `1/I/L`):
+
+```sql
+create or replace function public.generate_order_code()
+returns text
+language plpgsql
+volatile
+set search_path = public
+as $$
+declare
+  v_alphabet constant text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  v_code text := '';
+  i integer;
+  v_pos integer;
+begin
+  for i in 1..8 loop
+    v_pos := (get_byte(gen_random_bytes(1), 0) % char_length(v_alphabet)) + 1;
+    v_code := v_code || substr(v_alphabet, v_pos, 1);
+  end loop;
+  return 'ORD-' || to_char(now(), 'YYYYMMDD') || '-' || v_code;
+end;
+$$;
+
+alter table public.orders alter column code set default public.generate_order_code();
+```
+
+> Kode lama (bagian acak 4 karakter) **masih valid** — buat customer lama yang
+> sudah menyimpan kode versi sebelumnya.
 
 > Kalau tabel `orders` versi lama sudah ada, `schema.sql` punya blok migrasi
 > idempotent yang me-*rename* `quantity`→`qty`, `target_info`→`notes`,
@@ -352,18 +385,22 @@ create index if not exists orders_status_idx    on public.orders (status);
 create unique index if not exists orders_code_idx on public.orders (code);
 ```
 
-**3. Fungsi `create_order` (RPC)**
+**3. Fungsi `create_order` (RPC)** — dipanggil form pemesanan
+
+Fungsi ini menerima **satu** dari `p_service_id` atau `p_bundle_id` (nggak boleh
+dua-duanya). Harga, batas jumlah, dan validasi semuanya dicek di server.
 
 ```sql
-drop function if exists public.create_order(text, integer, text, text, text);
+drop function if exists public.create_order(text, integer, text, text, text, text);
 
 create or replace function public.create_order(
-  p_service_id        text,
-  p_qty               integer,
-  p_customer_name     text,
-  p_customer_whatsapp text,
+  p_service_id        text default null,
+  p_qty               integer default 1,
+  p_customer_name     text default '',
+  p_customer_whatsapp text default '',
   p_notes             text default '',
-  p_customer_email    text default ''
+  p_customer_email    text default '',
+  p_bundle_id         text default null
 )
 returns jsonb
 language plpgsql
@@ -372,21 +409,58 @@ set search_path = public
 as $$
 declare
   v_service public.services%rowtype;
-  v_calculated_price integer;
+  v_bundle public.bundles%rowtype;
+  v_unit_price integer := 0;
+  v_calculated_price integer := 0;
   v_order_id uuid;
   v_order_code text;
   v_name text;
   v_whatsapp text;
+  v_service_id_out text := null;
+  v_service_name text := '';
+  v_bundle_id_out text := null;
+  v_bundle_name text := '';
+  v_price_type text := 'fixed';
+  v_payment text := 'di awal';
 begin
-  -- 1. Ambil data layanan dari database
-  select * into v_service from public.services where id = p_service_id and active = true;
-  if not found then
-    raise exception 'Layanan tidak ditemukan atau sedang tidak aktif';
+  -- 1. Cuma salah satu yang boleh diisi: layanan ATAU paket
+  if (coalesce(trim(p_service_id), '') = '') = (coalesce(trim(p_bundle_id), '') = '') then
+    raise exception 'Pesanan harus menunjuk satu layanan atau satu paket';
   end if;
 
-  -- 2. Tolak pemesanan langsung jika tipe layanan consult
-  if v_service.price_type = 'consult' then
-    raise exception 'Layanan konsultasi tidak dapat dipesan langsung';
+  -- 2. Ambil data pesanan (layanan atau paket) dari database
+  if coalesce(trim(p_service_id), '') <> '' then
+    select * into v_service from public.services where id = p_service_id and active = true;
+    if not found then
+      raise exception 'Layanan tidak ditemukan atau sedang tidak aktif';
+    end if;
+
+    -- Layanan konsultasi tidak bisa dipesan lewat form
+    if v_service.price_type = 'consult' then
+      raise exception 'Layanan konsultasi tidak dapat dipesan langsung';
+    end if;
+
+    v_service_id_out := v_service.id;
+    v_service_name := v_service.name;
+    v_unit_price := v_service.price;
+    v_price_type := v_service.price_type;
+    v_payment := coalesce(v_service.payment, 'di awal');
+  else
+    select * into v_bundle from public.bundles where id = p_bundle_id and active = true;
+    if not found then
+      raise exception 'Paket tidak ditemukan atau sedang tidak aktif';
+    end if;
+
+    if p_qty < 1 or p_qty > 10 then
+      raise exception 'Jumlah paket (%) di luar jangkauan (1-10)', p_qty;
+    end if;
+
+    v_bundle_id_out := v_bundle.id;
+    v_bundle_name := v_bundle.name;
+    v_service_name := v_bundle.name;
+    v_unit_price := v_bundle.price;
+    v_price_type := 'fixed';
+    v_payment := 'di awal';
   end if;
 
   -- 3. Validasi data customer
@@ -400,40 +474,45 @@ begin
     raise exception 'Nomor WhatsApp tidak valid';
   end if;
 
-  -- 4. Tegakkan batas kuantitas minimum & maksimum
-  if p_qty < v_service.min_qty then
-    raise exception 'Jumlah pesanan (%) kurang dari batas minimum (%)', p_qty, v_service.min_qty;
-  end if;
-  if v_service.max_qty > 0 and p_qty > v_service.max_qty then
-    raise exception 'Jumlah pesanan (%) melebihi batas maksimum (%)', p_qty, v_service.max_qty;
+  -- 4. Tegakkan batas kuantitas minimum & maksimum (hanya untuk layanan)
+  if v_bundle_id_out is null then
+    if p_qty < v_service.min_qty then
+      raise exception 'Jumlah pesanan (%) kurang dari batas minimum (%)', p_qty, v_service.min_qty;
+    end if;
+    if v_service.max_qty > 0 and p_qty > v_service.max_qty then
+      raise exception 'Jumlah pesanan (%) melebihi batas maksimum (%)', p_qty, v_service.max_qty;
+    end if;
   end if;
 
   -- 5. Hitung total harga di server
-  if v_service.price_type = 'per1000' then
-    v_calculated_price := cast(ceil((p_qty::numeric / 1000.0) * v_service.price) as integer);
+  if v_price_type = 'per1000' then
+    v_calculated_price := cast(ceil((p_qty::numeric / 1000.0) * v_unit_price) as integer);
   else
-    v_calculated_price := v_service.price * p_qty;
+    v_calculated_price := v_unit_price * p_qty;
   end if;
 
   -- 6. Catat ke tabel orders
   insert into public.orders (
-    service_id, service_name, qty, unit_price, total_price,
+    service_id, service_name, bundle_id, bundle_name, qty, unit_price, total_price,
     customer_name, customer_whatsapp, customer_email, notes
   ) values (
-    v_service.id, v_service.name, p_qty, v_service.price, v_calculated_price,
-    v_name, v_whatsapp, trim(coalesce(p_customer_email, '')), trim(coalesce(p_notes, ''))
+    v_service_id_out, v_service_name, v_bundle_id_out, v_bundle_name, p_qty,
+    v_unit_price, v_calculated_price, v_name, v_whatsapp,
+    trim(coalesce(p_customer_email, '')), trim(coalesce(p_notes, ''))
   ) returning id, code into v_order_id, v_order_code;
 
   return jsonb_build_object(
     'order_id', v_order_id,
     'order_code', v_order_code,
-    'service_id', v_service.id,
-    'service_name', v_service.name,
+    'service_id', v_service_id_out,
+    'service_name', v_service_name,
+    'bundle_id', v_bundle_id_out,
+    'bundle_name', v_bundle_name,
     'qty', p_qty,
-    'unit_price', v_service.price,
+    'unit_price', v_unit_price,
     'total_price', v_calculated_price,
-    'price_type', v_service.price_type,
-    'payment', v_service.payment,
+    'price_type', v_price_type,
+    'payment', v_payment,
     'customer_name', v_name,
     'customer_whatsapp', v_whatsapp,
     'notes', trim(coalesce(p_notes, '')),
@@ -442,8 +521,54 @@ begin
 end;
 $$;
 
-revoke all on function public.create_order(text, integer, text, text, text, text) from public;
-grant execute on function public.create_order(text, integer, text, text, text, text) to anon, authenticated;
+revoke all on function public.create_order(text, integer, text, text, text, text, text) from public;
+grant execute on function public.create_order(text, integer, text, text, text, text, text) to anon, authenticated;
+```
+
+**3b. Fungsi `track_order` (RPC)** — dipakai tombol "Cek Pesanan"
+
+Fungsi ini **hanya** mengembalikan data yang aman: status, nama layanan,
+jumlah, tanggal, dan catatan publik. Nama, kontak, target, total harga, dan
+`admin_note` **tidak pernah** dikembalikan. Kode yang formatnya salah dan kode
+yang nggak ada dibalas sama (`{"found": false}`), jadi fungsinya nggak bisa
+dipakai untuk menebak kode pesanan orang lain.
+
+```sql
+create or replace function public.track_order(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text;
+  v_row public.orders%rowtype;
+begin
+  v_code := upper(trim(coalesce(p_code, '')));
+
+  if v_code !~ '^[A-Z0-9-]{6,40}$' then
+    return jsonb_build_object('found', false);
+  end if;
+
+  select * into v_row from public.orders where code = v_code;
+  if not found then
+    return jsonb_build_object('found', false);
+  end if;
+
+  return jsonb_build_object(
+    'found', true,
+    'status', v_row.status,
+    'service_name', v_row.service_name,
+    'quantity', v_row.qty,
+    'created_at', v_row.created_at,
+    'updated_at', v_row.updated_at,
+    'public_note', coalesce(v_row.public_note, '')
+  );
+end;
+$$;
+
+revoke all on function public.track_order(text) from public;
+grant execute on function public.track_order(text) to anon, authenticated;
 ```
 
 **4. RLS + hak akses**
@@ -472,6 +597,11 @@ create policy "admin hapus order" on public.orders
 -- Data pesanan (nama, no. WA, catatan) TIDAK boleh bisa dibaca pengunjung.
 grant insert on public.orders to anon, authenticated;
 revoke select on public.orders from anon;
+
+-- Fungsi RPC yang boleh dipanggil pengunjung (anon tanpa login).
+-- create_order = bikin pesanan, track_order = cek status pakai kode.
+grant execute on function public.create_order(text, integer, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.track_order(text) to anon, authenticated;
 ```
 
 **5. Realtime (opsional, biar pesanan baru langsung muncul di `/admin`)**
@@ -833,6 +963,8 @@ src/
 │   ├── layout.tsx        # metadata SEO, font, <html lang="id">
 │   ├── page.tsx          # urutan section
 │   ├── globals.css       # DESIGN TOKENS (warna, font, skala) — satu tempat
+│   ├── syarat-ketentuan/
+│   │   └── page.tsx      # halaman statis Syarat, Garansi & Refund
 │   ├── icon.png          # favicon
 │   ├── apple-icon.png    # icon iOS
 │   ├── sitemap.ts        # sitemap.xml
@@ -841,9 +973,12 @@ src/
 │   ├── hero.tsx          # hero + komposisi mockup
 │   ├── hero-backdrop.tsx # motif Y + grid + noise (parallax)
 │   ├── phone-mockup.tsx  # mockup HP (timeline edit) + kartu tren
-│   ├── services-section.tsx  # filter kategori (Motion)
+│   ├── services-section.tsx  # filter kategori + pencarian katalog (Motion)
 │   ├── service-card.tsx  # kartu layanan (aksen kategori, harga, garansi)
+│   ├── bundles-section.tsx # section "Paket Hemat" (tabel bundles)
 │   ├── order-modal.tsx   # modal form pemesanan (portal, validasi, sukses)
+│   ├── track-order.tsx   # modal "Cek Pesanan" (status via kode pesanan)
+│   ├── data-provider.tsx # konteks data situs + layanan + paket
 │   ├── patterns.tsx      # pola mikro per kategori
 │   ├── order-steps.tsx   # langkah + garis penghubung (GSAP scrub)
 │   ├── warranty.tsx      # bento grid kebijakan
@@ -858,7 +993,9 @@ src/
 │   └── ... (header, footer, faq, cta, testimonials, reveal, icons, brand)
 ├── data/
 │   ├── services.ts       # ← data layanan (cadangan / fallback)
+│   ├── bundles.ts        # ← data paket hemat (cadangan / fallback)
 │   ├── site.ts           # ← data situs (cadangan / fallback)
+│   ├── legal.ts          # ← isi halaman Syarat/Garansi/Refund + tanggal update
 │   └── snapshot.json     # ← potretan data dari Supabase (dipakai render pertama)
 ├── lib/
 │   ├── data.ts           # ← SATU lapisan data (snapshot → fallback statis)
@@ -873,12 +1010,18 @@ src/
     ├── use-animated-number.ts # angka estimasi harga beranimasi
     ├── category-style.ts # aksen & pola per kategori
     ├── format.ts         # format rupiah
-    ├── orders.ts         # tipe pesanan, status, validasi WA, submit via RPC
+    ├── orders.ts         # submit pesanan, cek status, simpan kode terakhir
+    ├── order-status.ts   # ← SATU konstanta status pesanan (label + warna)
+    ├── order-target.ts   # layanan & paket -> bentuk form pemesanan yang sama
+    ├── search.ts         # normalisasi + pencocokan pencarian katalog
     ├── whatsapp.ts       # pembuat link wa.me + teks pesan
     └── reveal.ts         # gaya animasi reveal
 
 supabase/
-└── schema.sql            # ← skema + RLS + seed + query daftar admin
+├── schema.sql            # ← skema + RLS + seed + query daftar admin
+└── functions/
+    └── notify-order/
+        └── index.ts      # Edge Function: notifikasi pesanan baru ke Telegram
 
 scripts/
 └── snapshot.mjs          # ← npm run snapshot (ambil data dari Supabase)
@@ -908,6 +1051,17 @@ Lalu, sisanya (kalau mau):
 
 - [ ] Semua data layanan di `src/data/services.ts` (harga, durasi, garansi, badge `Contoh`)
 - [ ] `addressLine` di footer
+- [ ] **`paymentMethods`** di `src/data/site.ts` → daftar metode pembayaran yang
+      benar-benar diterima. Kosong = bagiannya tidak tampil. Jangan mengarang
+      metode yang belum kamu terima.
+- [ ] **Isi halaman Syarat, Garansi & Refund** di `src/data/legal.ts` — terutama
+      titik yang ditandai `<!-- KEPUTUSAN PEMILIK: ... -->`, dan tanggal
+      `TERMS_LAST_UPDATED`.
+- [ ] **Paket hemat** — isi tabel `bundles` (atau `src/data/bundles.ts`): nama
+      paket, harga, dan layanan apa saja yang termasuk.
+- [ ] **Secret Telegram** (kalau mau pakai notifikasi Telegram) — lihat
+      [Bagian 14.6](#146-notifikasi-pesanan-baru-ke-telegram). Nilainya hanya
+      disimpan di Supabase, jangan di repo.
 - [ ] Testimoni (kalau ada; kalau tidak, sectionnya otomatis disembunyikan)
 - [ ] Logo: `public/logo-full.png` (512×379, latar transparan)
 - [ ] Thumbnail layanan (kalau mau): taruh file di `public/img/`, isi field `image`
@@ -981,11 +1135,13 @@ Tidak ada jumlah pelanggan, rating, atau statistik. Angka yang muncul di hero
 ("9 layanan · 3 kategori") dihitung dari data layanan, jadi selalu benar.
 Section Testimoni hilang kalau `site.testimonials` kosong.
 
-**10. Hanya satu halaman.**
+**10. Katalog tetap satu halaman; halaman tambahan hanya yang perlu.**
 Untuk katalog layanan, satu halaman dengan anchor (`#layanan`, `#cara-order`, `#garansi`,
-`#faq`) cukup, dan lebih cepat dimuat di HP. Kalau nanti butuh halaman terpisah
-( mis. halaman detail layanan), cukup tambah folder di `src/app/` — konfigurasi
-static export-nya sudah siap.
+`#faq`) cukup, dan lebih cepat dimuat di HP. Satu halaman tambahan dibuat:
+`/syarat-ketentuan` (isi Syarat, Garansi & Refund) — karena halaman ini dibaca
+customer yang sudah pesan, bukan untuk mencari layanan. Kalau nanti butuh halaman
+terpisah lain (mis. halaman detail layanan), cukup tambah folder di `src/app/` —
+konfigurasi static export-nya sudah siap.
 
 **11. Font self-hosted, bukan dari Google CDN.**
 Halaman tetap tampil utuh kalau CDN-nya diblokir, dan tidak ada request ke pihak ketiga.
@@ -1085,11 +1241,11 @@ Editor Supabase. Perintah `insert into admins` sengaja **tidak** ikut dijalankan
 otomatis (komentarnya saja di bagian bawah file) karena itu untuk mendaftarkan
 akun admin, bukan data konten.
 
-**27. Database masih menyimpan 9 layanan, kode sudah 18.**
-Saat `src/data/services.ts` berisi 18 layanan, Supabase masih berisi 9 (data
-sebelum الخدمات baru ditambah). 자리 yang filled bukan calculs: jalankan ulang
-`supabase/schema.sql` supaya keduanya sama. Setelah itu `npm run snapshot` menulis
-ulang `src/data/snapshot.json` dan homepage langsung ikut berubah.
+**27. Database dan kode harus selalu sama.**
+Kalau layanan di `src/data/services.ts` beda dengan yang ada di Supabase, yang
+dipakai website adalah hasil potretan (`src/data/snapshot.json`). Supaya sinkron:
+jalankan ulang `supabase/schema.sql` di SQL Editor, lalu `npm run snapshot` — file
+snapshot ditulis ulang dan homepage langsung ikut berubah.
 
 **28. Build dikunci ke `--webpack`.**
 `next build` (Turbopack) gagal di Next.js 16.4.6 pada file `src/app/globals.css`.
@@ -1126,6 +1282,32 @@ tempat yang salah. Portal ke `document.body` menghindari masalah itu.
 baru langsung muncul tanpa refresh. Kalau publication `supabase_realtime` belum
 mencakup tabel `orders`, dashboard tetap jalan — tombol "Muat ulang" ada
 untuk itu.
+
+**34. Semua label status pesanan ada di satu file.**
+`src/lib/order-status.ts` menyimpan daftar status, label Bahasa Indonesianya, warna
+badge, dan urutan langkahnya. Website **dan** halaman admin sama-sama membacanya,
+jadi tidak ada lagi dua daftar status yang bisa berbeda. Kalau status baru
+ditambahkan, cukup ubah di file itu.
+
+**35. Kode pesanan dibuat acak, tapi format lamanya tetap jalan.**
+Bagian acak kode sekarang 8 karakter dari abjad tanpa `0/O` dan `1/I/L` (supaya
+tidak salah ketik saat customer membacanya). Kode lama (4 karakter) tetap valid
+supaya customer yang sudah menyimpannya tidak kehilangan akses ke status pesanan.
+
+**36. "Kode tidak ditemukan" dan "kode salah format" sengaja dibalas sama.**
+Kalau dibedakan, siapa pun bisa pakai form cek status untuk menebak kode pesanan
+orang lain. Karena itu `track_order` selalu balas `{"found": false}` untuk dua
+keadaan itu, dan tidak ada pencarian pesanan berdasarkan nomor WhatsApp.
+
+**37. Metode pembayaran yang kosong berarti tidak tampil sama sekali.**
+`site.paymentMethods` sengaja dibiarkan kosong sampai kamu mengisi metode yang
+benar-benar diterima. Section metode pembayaran baru muncul kalau isinya ada —
+di footer maupun di form pemesanan. Tidak ada metode contoh yang dikarang.
+
+**38. Notifikasi Telegram tidak boleh mengganggu pembuatan pesanan.**
+Edge Function `notify-order` menambah notifikasi sebagai pelengkap: kalau Telegram
+gagal, pesanan tetap berhasil dibuat dan errornya dicatat tanpa data customer.
+Respons Edge Function juga tidak pernah memuat isi pesanan.
 
 ---
 
@@ -1188,4 +1370,202 @@ menghambat render.
   maupun 1440px, jadi tidak ada geser ke samping yang tidak disengaja.
 - **Berat** — font di-host sendiri (bukan CDN Google), logo versi ringan 4,6 KB,
   gambar OG 41 KB, dan total unduhan halaman 484 KB setelah dikompres.
+
+---
+
+## 14. Fitur baru (versi ini)
+
+Fitur di bawah ini sengaja dibuat **nempel** ke website yang sudah ada — tidak
+ada halaman baru kecuali satu halaman statis (`/syarat-ketentuan`).
+
+### 14.1 Cek status pesanan
+
+Tombol **"Cek Pesanan"** ada di header (desktop) dan di menu mobile + footer.
+Muncul modal kecil: customer mengetik kode pesanan, hasilnya langsung tampil.
+
+- Status yang ditampilkan: `pending` → *Pesanan diterima*, `awaiting_payment` →
+  *Menunggu pembayaran*, `paid` → *Pembayaran diterima*, `processing` → *Sedang
+  diproses*, `completed` → *Selesai*, `cancelled` → *Dibatalkan*.
+- **Semua label & warna status ada di satu file:** [`src/lib/order-status.ts`](src/lib/order-status.ts).
+  Kalau mau nambah status, ubah di sana saja.
+- Kalau pesanan punya catatan publik (`public_note`), catatannya ikut ditampilkan.
+- Kode pesanan terakhir disimpan di `localStorage` (browser), jadi customer bisa
+  klik "Pakai pesanan terakhir saya". Kalau `localStorage` nggak tersedia
+  (mode privat), fitur ini dilewati dan fitur lain tetap jalan.
+- Kalau Supabase gagal/error, customer dapat pesan ramah + tombol WhatsApp —
+  bukan error teknis.
+
+**Yang dikembalikan server** (`track_order`): status, nama layanan, jumlah,
+tanggal dibuat/diubah, dan catatan publik. **Tidak ada** nama, kontak, target,
+total harga, atau `admin_note`. Kode yang formatnya salah dan kode yang nggak
+ada dibalas sama persis, jadi nggak bisa dipakai menebak kode orang lain.
+
+### 14.2 Pencarian katalog
+
+Kolom **"Cari layanan"** di atas daftar layanan:
+
+- Mencocokkan nama, deskripsi, dan kategori; mengabaikan huruf besar-kecil dan
+  aksen ("cafe" tetap ketemu "café").
+- Bisa dipakai **bareng** tab kategori (filter kategori tetap berlaku).
+- Ada debounce ringan (200 ms) dan tombol **x** untuk menghapus kata kunci.
+- Jumlah hasil dibaca layar (aria-live): "12 layanan ditemukan".
+- Kalau tidak ada yang cocok: "Layanan tidak ditemukan" + tombol tanya WhatsApp.
+- Tanpa dependensi baru, bobot bundle nambah paling sedikit.
+
+### 14.3 Paket Hemat
+
+Section **"Paket Hemat"** mengambil data dari tabel `bundles` (lewat snapshot
+lalu refresh dari Supabase). Isi tiap kartu: nama paket, layanan yang termasuk
+(beserta harga satuan), harga paket, dan badge **"Hemat Rp X"** — selisih antara
+total harga satuan layanan yang aktif dan harga paket.
+
+- Kalau tidak ada paket aktif, section-nya **tidak tampil sama sekali**.
+- Tombol "Pesan paket" memakai form pemesanan yang sama persis dengan layanan
+  biasa (satu komponen, satu validasi).
+- Di sisi server, `create_order` menerima `p_bundle_id` (nggak boleh bareng
+  `p_service_id`), dan harga paket **dihitung ulang dari tabel `bundles`** — jadi
+  harga di browser nggak bisa dimanipulasi. Nama paket ikut disimpan di
+  `orders.bundle_name` sebagai cuplikan.
+
+### 14.4 Metode pembayaran
+
+Metode pembayaran **yang benar-benar diterima** diisi di
+[`src/data/site.ts`](src/data/site.ts) → `site.paymentMethods` (array teks).
+Kalau array ini kosong, bagian metode pembayaran **tidak tampil** — di form
+pesanan maupun di footer. Formatnya teks biasa, bukan logo merek.
+
+```ts
+paymentMethods: ['QRIS', 'Transfer Bank BCA', 'DANA'],
+```
+
+### 14.5 Halaman Syarat, Garansi & Refund
+
+Halaman statis: [`/syarat-ketentuan`](src/app/syarat-ketentuan/page.tsx).
+Isinya (Garansi, Refund, Ketentuan Layanan, Privasi) ada di
+[`src/data/legal.ts`](src/data/legal.ts), jadi teksnya terpisah dari kode.
+
+- Ada menu anchor di atas halaman, dan tanggal "Terakhir diperbarui" dibaca dari
+  satu konstanta: `TERMS_LAST_UPDATED`.
+- Tautan ke halaman ini ada di footer, di checkbox persetujuan form pesanan, dan
+  di modal Cek Pesanan. Halamannya juga sudah masuk `sitemap.xml`.
+- Semua keputusan yang harus kamu ambil ditandai di dalam teks dengan komentar
+  `<!-- KEPUTUSAN PEMILIK: ... -->` — daftarnya di [Bagian 16](#16-yang-harus-saya-tentukan).
+
+### 14.6 Notifikasi pesanan baru ke Telegram
+
+Ada Edge Function Supabase: [`supabase/functions/notify-order/index.ts`](supabase/functions/notify-order/index.ts).
+Tiap ada pesanan baru (INSERT ke tabel `orders`), pesanan itu dikirim ke chat
+Telegram pribadi kamu.
+
+**Cara setup (tanpa coding):**
+
+1. **Bikin bot Telegram.** Buka [@BotFather](https://t.me/BotFather) di Telegram,
+   kirim `/newbot`, isi nama tampilan lalu username (harus berakhiran `bot`).
+   BotFather membalas **token** — ini rahasia, jangan di-share ke siapa pun.
+2. **Ambil chat id.** Buka chat pribadi dengan bot yang baru dibuat, kirim pesan
+   apa saja (misal "hai"). Buka
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` di browser, cari
+   `"chat":{"id": ...}`. Angka itu chat id-mu. (Kalau bot-nya belum pernah
+   dikirimi pesan, `getUpdates` kosong — kirim pesan dulu, lalu ulangi.)
+3. **Simpan tiga secret di Supabase.** Di terminal (butuh Supabase CLI):
+
+   ```bash
+   supabase login
+   supabase link --project-ref <project-ref-mu>
+   supabase secrets set WEBHOOK_SECRET=<acak-panjang> TELEGRAM_BOT_TOKEN=<token> TELEGRAM_CHAT_ID=<chat-id>
+   ```
+
+   `WEBHOOK_SECRET` bebas kamu tentukan sendiri, asal apa adanya dan sama
+   dengan yang nanti dipakai di webhook. Kalau nggak mau pakai CLI: Supabase
+   Dashboard → **Project Settings → Edge Functions → Secrets**, lalu tambah
+   ketiganya di sana.
+
+   > Nilainya **tidak boleh** ditulis ke file mana pun di repo. `.env.example`
+   > cuma berisi nama variabel kosong.
+
+4. **Deploy Edge Function.**
+
+   - Dengan CLI: `supabase functions deploy notify-order`
+   - Tanpa CLI: Dashboard → **Edge Functions → Deploy a new function** → nama
+     `notify-order` → paste isi `supabase/functions/notify-order/index.ts` →
+     Deploy.
+
+5. **Buat Database Webhook.** Dashboard → **Database → Webhooks → Create a new
+   webhook**:
+
+   | Isian | Nilai |
+   |---|---|
+   | Name | `notify-order-new` |
+   | Table | `orders` |
+   | Type | `Supabase Edge Function` |
+   | Function | `notify-order` |
+   | Event | `Insert` |
+   | HTTP headers | `x-webhook-secret` = nilai yang sama dengan langkah 3 |
+
+   URL webhook-nya otomatis jadi
+   `https://<project-ref>.supabase.co/functions/v1/notify-order`. Simpan.
+
+6. **Tes dengan satu pesanan.** Buka website, pesan satu layanan kecil, lalu
+   cek chat Telegram. Kalau pesanan masuk chat, berarti sudah jalan.
+
+**Catatan penting:**
+
+- Notifikasi ini **pelengkap**. Kalau webhook-nya gagal atau Telegram-nya
+  down, pembuatan pesanan **tetap berhasil** — customer nggak terpengaruh.
+- Isi pesanan (nama, nomor WhatsApp, target, catatan) **ikut masuk ke chat
+  Telegram pribadi kamu**. Jangan share screenshot-nya, dan hati-hati kalau
+  device itu dipakai orang lain.
+- Edge Function **tidak pernah mengembalikan isi pesanan** di responsnya —
+  respons cuma "ok" atau kode error.
+- Kalau header `x-webhook-secret` nggak cocok, fungsi menolak dengan 401 dan
+  tidak mengirim apa pun.
+
+---
+
+## 15. Urutan SQL yang harus dijalankan di Supabase
+
+Semua perintahnya ada di [`supabase/schema.sql`](supabase/schema.sql) dan
+semuanya **aman diulang** (idempotent). Urutan yang disarankan:
+
+1. **Jalankan seluruh `supabase/schema.sql`** di SQL Editor. File ini sudah
+  memuat semua hal baru berikut (kode pesanan acak, kolom `public_note`,
+   `admin_note`, `bundle_id`, `bundle_name`, status bertahap, fungsi
+   `create_order` versi paket, fungsi `track_order`, hak akses anon).
+2. **Jalankan `npm run snapshot`** supaya data paket ikut terpotret ke
+   `src/data/snapshot.json`, lalu `npm run build`.
+3. Kalau website-nya sudah tayang: jalankan juga **seed** paket hemat (bagian
+   `bundles` di `schema.sql`) supaya tabel `bundles` terisi.
+
+> Kalau `schema.sql` versi lama sudah pernah dijalankan, cukup jalankan ulang
+> seluruh filenya — blok migrasi di dalamnya menambahkan kolom yang kurang dan
+> **tidak** menghapus data lama.
+
+---
+
+## 16. Yang harus saya tentukan
+
+Semua di bawah ini sudah aku isi dengan **default yang masuk akal**, tapi ini
+keputusan bisnis — silakan ganti kalau perlu. Tiap poin menyebut file tempat
+nilai itu diubah.
+
+| # | Yang perlu ditetapkan | Default sekarang | Di mana diubah |
+|---|---|---|---|
+| 1 | Batas waktu klaim garansi | 7 hari sejak hasil dikirim | `src/data/legal.ts` |
+| 2 | Urutan perbaikan klaim | revisi → isi ulang → refund | `src/data/legal.ts` |
+| 3 | Jangka waktu pengerjaan refund | 3x24 jam kerja | `src/data/legal.ts` |
+| 4 | Biaya admin refund | tidak ada | `src/data/legal.ts` |
+| 5 | Persentase refund untuk pesanan yang sebagian sudah dikerjakan | refund penuh hanya kalau pekerjaan tidak bisa dilanjutkan | `src/data/legal.ts` |
+| 6 | Masa simpan data pesanan | 6 bulan setelah pesanan selesai | `src/data/legal.ts` |
+| 7 | Tanggal "Terakhir diperbarui" | 1 Desember 2026 | `src/data/legal.ts` (`TERMS_LAST_UPDATED`) |
+| 8 | **Metode pembayaran yang benar-benar diterima** | kosong → section disembunyikan | `src/data/site.ts` (`paymentMethods`) |
+| 9 | Paket hemat yang mau dijual & harganya | "Paket Editor" Rp 28.000 | tabel `bundles` + `src/data/bundles.ts` |
+| 10 | Isi "Paket Editor" (layanan mana saja yang masuk) | CapCut Pro 30 hari + Canva Pro 1 bulan + Alight Motion Pro 1 bulan | `src/data/bundles.ts` |
+| 11 | Format kode pesanan | `ORD-YYYYMMDD-` + 8 karakter acak (tanpa `0/O`, `1/I/L`) | `supabase/schema.sql` (`generate_order_code`) |
+| 12 | Teks pesan notifikasi Telegram | "Pesanan baru" + kode, layanan, jumlah, total, target, nama, kontak, waktu | `supabase/functions/notify-order/index.ts` |
+| 13 | Isi catatan publik (`public_note`) per status | belum diisi | project `yelmora-admin` — lihat [`ADMIN-TODO.md`](ADMIN-TODO.md) |
+| 14 | Template pesan WhatsApp per status | belum ada | project `yelmora-admin` — lihat [`ADMIN-TODO.md`](ADMIN-TODO.md) |
+
+> Catatan: website ini **tidak pernah** memakai `service_role`/secret key.
+> Yang dipakai website cuma publishable key, dan RLS + fungsi `security
+> definer` yang membatasi data mana yang boleh dibaca.
 

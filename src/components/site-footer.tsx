@@ -1,14 +1,18 @@
 'use client';
 
+import Link from 'next/link';
 import { AnchorLink } from '@/components/anchor-link';
 import { Brand } from '@/components/brand';
 import { InstagramIcon, WhatsAppIcon } from '@/components/icons';
 import { Shell } from '@/components/shell';
 import { useSite } from '@/components/data-provider';
+import { useTrackOrder } from '@/components/track-order';
 import { generalMessage, waUrl } from '@/lib/whatsapp';
 
 export function SiteFooter() {
   const site = useSite();
+  const trackOrder = useTrackOrder();
+  const paymentMethods = site.paymentMethods ?? [];
 
   return (
     <footer data-theme="dark" className="on-navy bg-navy-950 text-on-navy">
@@ -35,6 +39,14 @@ export function SiteFooter() {
                   </AnchorLink>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/syarat-ketentuan"
+                  className="text-[0.9375rem] text-on-navy-dim transition-colors hover:text-cyan-300"
+                >
+                  Syarat, Garansi &amp; Refund
+                </Link>
+              </li>
             </ul>
           </nav>
 
@@ -63,7 +75,35 @@ export function SiteFooter() {
                   @{site.instagram}
                 </a>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={trackOrder.open}
+                  className="text-[0.9375rem] text-on-navy-dim transition-colors hover:text-cyan-300"
+                >
+                  Cek pesanan
+                </button>
+              </li>
             </ul>
+
+            {/* Metode pembayaran — hanya tampil kalau memang ada yang diterima. */}
+            {paymentMethods.length > 0 && (
+              <div className="mt-8">
+                <h2 className="text-eyebrow font-semibold uppercase text-on-navy-faint">
+                  Metode pembayaran
+                </h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {paymentMethods.map((method) => (
+                    <li
+                      key={method}
+                      className="rounded-md border border-on-navy/15 px-2.5 py-1 text-[0.75rem] text-on-navy-dim"
+                    >
+                      {method}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 

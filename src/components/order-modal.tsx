@@ -1,11 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'motion/react';
-import { CheckIcon, CloseIcon, MinusIcon, PlusIcon, WhatsAppIcon } from '@/components/icons';
+import { CheckIcon, CloseIcon, CopyIcon, MinusIcon, PlusIcon, WhatsAppIcon } from '@/components/icons';
 import { useSite } from '@/components/data-provider';
-import type { Service } from '@/data/services';
 import {
   formatIDR,
   needsQuantity,
@@ -18,17 +18,20 @@ import {
   calculateTotal,
   isValidWhatsapp,
   normalizeWhatsapp,
+  saveLastOrderCode,
   submitOrder,
   type SubmitOrderResult,
 } from '@/lib/orders';
+import type { OrderTarget } from '@/lib/order-target';
 import { anim } from '@/lib/motion-config';
 import { getLenis } from '@/lib/smooth-scroll';
 import { useAnimatedNumber } from '@/lib/use-animated-number';
 import { orderConfirmationMessage, waUrl } from '@/lib/whatsapp';
 
 type Props = {
-  service: Service;
-  /** Jumlah yang sedang dipilih di kartu layanan. */
+  /** Yang dipesan: layanan biasa atau paket hemat. */
+  target: OrderTarget;
+  /** Jumlah yang sedang dipilih di kartu. */
   initialQty: number;
   open: boolean;
   onClose: () => void;
@@ -37,7 +40,7 @@ type Props = {
 type Phase = 'form' | 'submitting' | 'success' | 'error';
 
 type BodyProps = {
-  service: Service;
+  target: OrderTarget;
   initialQty: number;
   onClose: () => void;
 };
@@ -49,7 +52,7 @@ type BodyProps = {
  * dalam kartu yang sedang dianimasikan Motion (transform bikin `position:
  * fixed` jadi terikat ke elemen itu).
  */
-export function OrderModal({ service, initialQty, open, onClose }: Props) {
+export function OrderModal({ target, initialQty, open, onClose }: Props) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -58,14 +61,14 @@ export function OrderModal({ service, initialQty, open, onClose }: Props) {
   return createPortal(
     <AnimatePresence>
       {open && (
-        <OrderModalBody service={service} initialQty={initialQty} onClose={onClose} />
+        <OrderModalBody target={target} initialQty={initialQty} onClose={onClose} />
       )}
     </AnimatePresence>,
     document.body,
   );
 }
 
-function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
+function OrderModalBody({ target, initialQty, onClose }: BodyProps) {
   const site = useSite();
   const titleId = useId();
   const nameId = useId();
@@ -73,9 +76,10 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
   const emailId = useId();
   const qtyId = useId();
   const notesId = useId();
+  const termsId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
 
-  const startQty = Math.min(service.max, Math.max(service.min, initialQty || service.min));
+  const startQty = Math.min(target.max, Math.max(target.min, initialQty || target.min));
 
   const [phase, setPhase] = useState<Phase>('form');
   const [error, setError] = useState<string | null>(null);
@@ -86,28 +90,31 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [rawQty, setRawQty] = useState(String(startQty));
+  const [agreed, setAgreed] = useState(false);
 
   const parsedQty = Number.parseInt(rawQty, 10);
   const qtyValid =
-    Number.isFinite(parsedQty) && parsedQty >= service.min && parsedQty <= service.max;
-  const qty = qtyValid ? parsedQty : service.min;
+    Number.isFinite(parsedQty) && parsedQty >= target.min && parsedQty <= target.max;
+  const qty = qtyValid ? parsedQty : target.min;
 
-  const total = calculateTotal(service, qty);
+  const total = calculateTotal(target, qty);
   const animatedTotal = useAnimatedNumber(total);
 
   const nameValid = name.trim().length > 0;
   const waValid = isValidWhatsapp(whatsapp);
-  const canSubmit = nameValid && waValid && qtyValid && phase !== 'submitting';
+  const canSubmit = nameValid && waValid && qtyValid && agreed && phase !== 'submitting';
 
-  const stepSize = service.priceType === 'per1000' ? (service.min >= 1000 ? 1000 : service.min >= 100 ? 100 : 1) : 1;
-  const showQty = needsQuantity(service);
+  const stepSize =
+    target.priceType === 'per1000' ? (target.min >= 1000 ? 1000 : target.min >= 100 ? 100 : 1) : 1;
+  const showQty = needsQuantity(target);
+  const paymentMethods = site.paymentMethods ?? [];
 
-  const clamp = (n: number) => Math.min(service.max, Math.max(service.min, n));
+  const clamp = (n: number) => Math.min(target.max, Math.max(target.min, n));
 
   const setQty = (n: number) => setRawQty(String(clamp(n)));
 
   const step = (delta: number) => {
-    const base = Number.isFinite(parsedQty) ? parsedQty : service.min;
+    const base = Number.isFinite(parsedQty) ? parsedQty : target.min;
     setQty(base + delta * stepSize);
   };
 
@@ -146,7 +153,8 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
 
     try {
       const order = await submitOrder({
-        serviceId: service.id,
+        serviceId: target.kind === 'service' ? target.id : undefined,
+        bundleId: target.kind === 'bundle' ? target.id : undefined,
         qty,
         customerName: name,
         customerWhatsapp: whatsapp,
@@ -154,9 +162,10 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
         notes,
       });
       setResult(order);
+      saveLastOrderCode(order.code);
       setPhase('success');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Pesanan gagal disimpan. Coba lagi.');
+      setError(err instanceof Error ? err.message : 'Pesanan belum terkirim. Coba lagi.');
       setPhase('error');
     }
   };
@@ -165,7 +174,7 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
     site.whatsapp,
     orderConfirmationMessage(site.brand, {
       code: result?.code ?? 'belum masuk',
-      serviceName: service.name,
+      serviceName: target.name,
       qty,
       totalPrice: total,
       customerName: name || 'saya',
@@ -173,7 +182,7 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
     }),
   );
 
-  const quickAmountList = quickAmounts(service);
+  const quickAmountList = quickAmounts(target);
 
   return (
     <m.div
@@ -203,12 +212,12 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
               Form pemesanan
             </p>
             <h2 id={titleId} className="mt-1 truncate font-display text-lg font-semibold text-white">
-              {service.name}
+              {target.name}
             </h2>
             <p className="mt-0.5 text-[0.75rem] text-on-navy-dim">
-              {unitLabel(service)
-                ? `${formatIDR(service.price)} ${unitLabel(service)}`
-                : formatIDR(service.price)}
+              {(target.unit ?? unitLabel(target))
+                ? `${formatIDR(target.price)} ${target.unit ?? unitLabel(target)}`
+                : formatIDR(target.price)}
             </p>
           </div>
           <button
@@ -222,7 +231,7 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
         </div>
 
         {phase === 'success' && result ? (
-          <SuccessPanel result={result} service={service} onClose={onClose} />
+          <SuccessPanel result={result} target={target} onClose={onClose} />
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 px-5 py-5 sm:px-6">
             {error && (
@@ -298,14 +307,14 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
             {showQty && (
               <div>
                 <label htmlFor={qtyId} className="block text-[0.75rem] font-medium text-on-navy-dim">
-                  {qtyLabel(service) || 'Jumlah pesanan'}
+                  {target.qty ?? (qtyLabel(target) || 'Jumlah pesanan')}
                 </label>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3">
                   <div className="inline-flex items-center rounded-lg border border-navy-700 bg-navy-950">
                     <m.button
                       type="button"
                       onClick={() => step(-1)}
-                      disabled={qty <= service.min}
+                      disabled={qty <= target.min}
                       aria-label="Kurangi jumlah"
                       whileTap={{ scale: 0.88 }}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-l-lg text-on-navy-dim transition-colors hover:bg-navy-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
@@ -317,17 +326,17 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
                       type="number"
                       inputMode="numeric"
                       value={rawQty}
-                      min={service.min}
-                      max={service.max}
+                      min={target.min}
+                      max={target.max}
                       onChange={(e) => setRawQty(e.target.value)}
-                      onBlur={() => setQty(Number.isFinite(parsedQty) ? parsedQty : service.min)}
+                      onBlur={() => setQty(Number.isFinite(parsedQty) ? parsedQty : target.min)}
                       aria-invalid={!qtyValid}
                       className="h-10 w-24 border-x border-navy-700 bg-navy-950 text-center font-mono text-sm font-semibold text-white focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                     <m.button
                       type="button"
                       onClick={() => step(1)}
-                      disabled={qty >= service.max}
+                      disabled={qty >= target.max}
                       aria-label="Tambah jumlah"
                       whileTap={{ scale: 0.88 }}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-r-lg text-on-navy-dim transition-colors hover:bg-navy-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
@@ -356,14 +365,15 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
                   )}
                 </div>
                 <p className="mt-1.5 text-[0.6875rem] text-on-navy-dim">
-                  Boleh {service.min.toLocaleString('id-ID')}–{service.max.toLocaleString('id-ID')} unit
+                  Boleh {target.min.toLocaleString('id-ID')}–{target.max.toLocaleString('id-ID')}{' '}
+                  {target.kind === 'bundle' ? 'paket' : 'unit'}
                 </p>
               </div>
             )}
 
             <div>
               <label htmlFor={notesId} className="block text-[0.75rem] font-medium text-on-navy-dim">
-                {service.needsInfo ? service.needsInfo : 'Catatan / kebutuhan (opsional)'}
+                {target.needsInfo ? target.needsInfo : 'Catatan / kebutuhan (opsional)'}
               </label>
               <textarea
                 id={notesId}
@@ -371,8 +381,8 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={
-                  service.needsInfo
-                    ? `Tulis ${service.needsInfo.toLowerCase()} di sini`
+                  target.needsInfo
+                    ? `Tulis ${target.needsInfo.toLowerCase()} di sini`
                     : 'Contoh: username target, deadline, atau permintaan khusus'
                 }
                 className="mt-1.5 w-full resize-y rounded-lg border border-navy-700 bg-navy-950 px-3 py-2.5 text-sm text-white placeholder-navy-700 focus:border-sky-400 focus:outline-none"
@@ -387,13 +397,52 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
                 </p>
                 <p className="mt-0.5 text-[0.75rem] text-on-navy-dim">
                   {showQty
-                    ? `${qtySummary(service, qty)} × ${formatIDR(service.price)}`
+                    ? `${qtySummary(target, qty)} × ${formatIDR(target.price)}`
                     : 'Harga sudah final untuk 1 pesanan'}
                 </p>
               </div>
               <p className="font-display text-2xl font-semibold text-white tabular-nums">
                 {formatIDR(animatedTotal)}
               </p>
+            </div>
+
+            {/* Metode pembayaran — hanya tampil kalau memang ada yang diterima. */}
+            {paymentMethods.length > 0 && (
+              <div>
+                <p className="text-[0.75rem] font-medium text-on-navy-dim">Metode pembayaran</p>
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                  {paymentMethods.map((method) => (
+                    <li
+                      key={method}
+                      className="rounded-md border border-navy-700 bg-navy-950 px-2.5 py-1 text-[0.6875rem] text-on-navy"
+                    >
+                      {method}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Persetujuan syarat — tautan ke halaman Syarat, Garansi & Refund. */}
+            <div className="flex items-start gap-2.5">
+              <input
+                id={termsId}
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-navy-600 bg-navy-950 accent-sky-400"
+              />
+              <label htmlFor={termsId} className="text-[0.75rem] leading-relaxed text-on-navy-dim">
+                Saya sudah membaca dan setuju dengan{' '}
+                <Link
+                  href="/syarat-ketentuan"
+                  target="_blank"
+                  className="font-medium text-sky-300 underline underline-offset-2 hover:text-cyan-300"
+                >
+                  Syarat, Garansi &amp; Refund
+                </Link>
+                .
+              </label>
             </div>
 
             <div className="flex flex-col gap-2 pt-1 sm:flex-row">
@@ -428,14 +477,25 @@ function OrderModalBody({ service, initialQty, onClose }: BodyProps) {
 
 function SuccessPanel({
   result,
-  service,
+  target,
   onClose,
 }: {
   result: SubmitOrderResult;
-  service: Service;
+  target: OrderTarget;
   onClose: () => void;
 }) {
   const site = useSite();
+  const [copied, setCopied] = useState(false);
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(result.code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <div className="px-5 py-6 sm:px-6">
@@ -446,26 +506,45 @@ function SuccessPanel({
         <div>
           <h3 className="font-display text-lg font-semibold text-white">Pesanan tersimpan</h3>
           <p className="text-[0.8125rem] text-on-navy-dim">
-            Pesanan sudah masuk daftar kami. Kami kabari lewat WhatsApp.
+            Pesanan sudah masuk. Kami kabari lewat WhatsApp.
           </p>
         </div>
       </div>
 
       <div className="mt-5 rounded-lg border border-navy-800 bg-navy-950/70 p-4">
-        <p className="text-[0.6875rem] tracking-[0.12em] text-on-navy-dim uppercase">Kode pesanan</p>
-        <p className="mt-1 font-mono text-xl font-semibold tracking-wider text-cyan-300">
-          {result.code}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[0.6875rem] tracking-[0.12em] text-on-navy-dim uppercase">
+              Kode pesanan
+            </p>
+            <p className="mt-1 font-mono text-lg font-semibold break-all tracking-wider text-cyan-300 sm:text-xl">
+              {result.code}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={copyCode}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-navy-700 bg-navy-800/70 px-2.5 py-1.5 text-[0.6875rem] font-medium text-on-navy transition-colors hover:bg-navy-700 hover:text-white"
+          >
+            <CopyIcon width={14} height={14} />
+            {copied ? 'Tersalin' : 'Salin'}
+          </button>
+        </div>
+        <p className="mt-2 text-[0.75rem] leading-relaxed text-on-navy-dim">
+          Simpan kode ini untuk cek pesanan.
         </p>
 
         <dl className="mt-4 space-y-2 border-t border-navy-800 pt-3 text-[0.8125rem]">
           <div className="flex items-center justify-between gap-4">
-            <dt className="text-on-navy-dim">Layanan</dt>
-            <dd className="text-right font-medium text-white">{result.serviceName || service.name}</dd>
+            <dt className="text-on-navy-dim">{target.kind === 'bundle' ? 'Paket' : 'Layanan'}</dt>
+            <dd className="text-right font-medium text-white">
+              {result.serviceName || target.name}
+            </dd>
           </div>
           <div className="flex items-center justify-between gap-4">
             <dt className="text-on-navy-dim">Jumlah</dt>
             <dd className="text-right font-medium text-white tabular-nums">
-              {result.qty.toLocaleString('id-ID')} unit
+              {result.qty.toLocaleString('id-ID')} {target.kind === 'bundle' ? 'paket' : 'unit'}
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4">
@@ -489,7 +568,7 @@ function SuccessPanel({
             site.whatsapp,
             orderConfirmationMessage(site.brand, {
               code: result.code,
-              serviceName: result.serviceName,
+              serviceName: result.serviceName || target.name,
               qty: result.qty,
               totalPrice: result.totalPrice,
               customerName: result.customerName,

@@ -166,20 +166,6 @@
   background-size: 180px 180px;
 }
 
-@keyframes marquee-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-/* Strip berjalan tipis berisi nama layanan. */
-@utility animate-marquee {
-  animation: marquee-scroll 42s linear infinite;
-}
-
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -291,10 +277,5 @@ html:not(.js) [data-faq-panel] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  /* Strip berjalan berhenti dan hanya menampilkan daftar sekali. */
-  [data-marquee-duplicate] {
-    display: none !important;
   }
 }

@@ -4,7 +4,7 @@ import { AnchorLink } from '@/components/anchor-link';
 import { ArrowRightIcon, WhatsAppIcon } from '@/components/icons';
 import { CountUp } from '@/components/count-up';
 import { HeroBackdrop } from '@/components/hero-backdrop';
-import { PhoneMockup, TrendCard } from '@/components/phone-mockup';
+import { PhoneMockup } from '@/components/phone-mockup';
 import { Shell } from '@/components/shell';
 import { SplitWords } from '@/components/split-reveal';
 import { useServices, useSite } from '@/components/data-provider';
@@ -34,8 +34,7 @@ export function Hero() {
 
             <SplitWords className="mt-6">
               <h1 className="text-display font-display text-on-navy [text-wrap:normal]">
-                Konten rapi,{' '}
-                <span className="whitespace-nowrap text-cyan-300">follower naik</span>, olshop tetap jalan.
+                {site.hero.headline}
               </h1>
             </SplitWords>
 
@@ -75,24 +74,16 @@ export function Hero() {
           {/* --- Komposisi visual (5 dari 12 kolom) --- */}
           <div className="lg:col-span-5">
             <div className="relative mx-auto w-full max-w-[340px] pb-8 lg:max-w-none">
-              {/* kartu tren, melayang di pojok atas mockup */}
-              <div className="absolute -top-6 right-0 z-30 w-[112px] rounded-lg border border-on-navy/18 bg-navy-900/95 p-2.5 shadow-panel backdrop-blur-sm">
-                <p className="text-[0.5625rem] font-semibold tracking-[0.18em] text-on-navy-faint uppercase">
-                  Tren
-                </p>
-                <TrendCard className="mt-1 w-full" />
-              </div>
-
               {/* mockup bingkai HP */}
               <div className="relative z-10 ml-auto mt-16 w-[160px] -rotate-[4deg] sm:w-[172px] xl:-mr-8">
-                <PhoneMockup className="w-full drop-shadow-[0_30px_60px_rgba(2,13,32,0.85)]" />
+                <PhoneMockup className="w-full drop-shadow-lg" />
               </div>
 
               {/* panel harga, menimpa kaki mockup */}
-              <div className="relative z-20 -mt-16 w-[90%] rounded-xl border border-on-navy/18 bg-navy-900/95 p-5 shadow-panel backdrop-blur-sm">
+              <div className="relative z-20 -mt-16 w-[90%] rounded-xl border border-on-navy/18 bg-navy-900 p-5">
                 <div className="flex items-baseline justify-between gap-3 border-b border-on-navy/12 pb-3">
                   <h2 className="font-display text-[0.8125rem] font-semibold text-on-navy">
-                    Paling sering dipesan
+                    Pilihan layanan
                   </h2>
                   <p className="shrink-0 text-[0.6875rem] text-on-navy-faint">
                     <CountUp value={active.length} /> layanan ·{' '}
@@ -130,10 +121,6 @@ export function Hero() {
                 </AnchorLink>
               </div>
             </div>
-
-            <p className="mx-auto mt-6 max-w-[340px] text-[0.6875rem] leading-relaxed text-on-navy-faint lg:max-w-none">
-              Harga di bawah adalah estimasi. Harga final dikonfirmasi lewat WhatsApp sebelum pengerjaan.
-            </p>
           </div>
         </div>
       </Shell>

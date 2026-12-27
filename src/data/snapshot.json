@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T11:26:23.444Z",
+  "generatedAt": "2026-11-30T22:44:56.921Z",
   "source": "supabase",
   "categories": [
     {
@@ -30,7 +30,7 @@
       "category_id": "social-media-growth",
       "category": "Social Media Growth",
       "name": "IG Followers",
-      "description": "Layanan penambahan followers Instagram. Akun target wajib bersifat publik dan tidak boleh mengganti username selama proses pesanan berjalan. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "description": "Tambah followers Instagram dalam 1–24 jam, dengan refill selama masa garansi jika jumlahnya turun. Akun harus publik dan username tetap sama selama proses.",
       "priceType": "per1000",
       "price": 17000,
       "min": 100,
@@ -59,7 +59,7 @@
       "category_id": "social-media-growth",
       "category": "Social Media Growth",
       "name": "IG Likes",
-      "description": "Layanan likes untuk postingan Instagram. Postingan target wajib publik. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "description": "Tambah likes pada postingan Instagram publik dalam 1–12 jam. Jika jumlahnya turun, refill berlaku selama masa garansi.",
       "priceType": "per1000",
       "price": 14000,
       "min": 100,
@@ -87,7 +87,7 @@
       "category_id": "social-media-growth",
       "category": "Social Media Growth",
       "name": "IG Views",
-      "description": "Layanan penambahan views untuk video atau Reels Instagram. Video target harus publik. Layanan views bersifat langsung tanpa garansi refill.",
+      "description": "Tambah views pada video atau Reels Instagram publik dalam 1–6 jam. Layanan ini tanpa garansi refill.",
       "priceType": "per1000",
       "price": 1000,
       "min": 5000,
@@ -115,7 +115,7 @@
       "category_id": "social-media-growth",
       "category": "Social Media Growth",
       "name": "TikTok Followers",
-      "description": "Layanan penambahan followers akun TikTok. Akun target wajib publik dan tidak di-private selama proses. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "description": "Tambah followers TikTok dalam 1–24 jam, dengan refill selama masa garansi jika jumlahnya turun. Akun harus publik dan username tetap sama selama proses.",
       "priceType": "per1000",
       "price": 62000,
       "min": 100,
@@ -144,7 +144,7 @@
       "category_id": "social-media-growth",
       "category": "Social Media Growth",
       "name": "TikTok Likes",
-      "description": "Layanan likes untuk konten video TikTok. Video target wajib publik. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.",
+      "description": "Tambah likes pada video TikTok publik dalam 1–12 jam. Jika jumlahnya turun, refill berlaku selama masa garansi.",
       "priceType": "per1000",
       "price": 28000,
       "min": 100,
@@ -172,7 +172,7 @@
       "category_id": "social-media-growth",
       "category": "Social Media Growth",
       "name": "TikTok Views",
-      "description": "Layanan penambahan views video TikTok. Video target wajib publik. Layanan views bersifat langsung tanpa garansi refill.",
+      "description": "Tambah views pada video TikTok publik dalam 1–6 jam. Layanan ini tanpa garansi refill.",
       "priceType": "per1000",
       "price": 2500,
       "min": 2000,
@@ -200,7 +200,7 @@
       "category_id": "social-media-growth",
       "category": "Social Media Growth",
       "name": "YouTube Views",
-      "description": "Layanan penambahan views video YouTube. Video target wajib publik dan tidak memiliki batasan penayangan. Refill berlaku sesuai ketentuan layanan.",
+      "description": "Tambah views YouTube dalam 1–48 jam untuk video publik tanpa batasan tayang dan dengan embedding aktif. Refill mengikuti ketentuan layanan.",
       "priceType": "per1000",
       "price": 23000,
       "min": 1000,
@@ -228,7 +228,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "CapCut Pro Private 7 Hari",
-      "description": "Akun CapCut Pro tipe private (1 akun 1 pengguna) durasi 7 hari. Akses fitur editing premium tanpa watermark.",
+      "description": "Akun CapCut Pro private aktif 7 hari untuk satu pengguna, dengan fitur edit tanpa watermark. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 6500,
       "min": 1,
@@ -257,7 +257,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "CapCut Pro Private 30 Hari",
-      "description": "Akun CapCut Pro tipe private (1 akun 1 pengguna) durasi 30 hari. Akses lengkap fitur pro dan cloud editing.",
+      "description": "Akun CapCut Pro private aktif 30 hari untuk satu pengguna, termasuk fitur Pro dan cloud editing. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 24000,
       "min": 1,
@@ -287,7 +287,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "Canva Pro 1 Bulan",
-      "description": "Akses Canva Pro durasi 1 bulan via undangan tim / akun. Akses jutaan aset premium, template, dan brand kit.",
+      "description": "Akses Canva Pro 1 bulan lewat undangan tim atau akun, termasuk template dan aset Pro. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 4500,
       "min": 1,
@@ -314,7 +314,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "Alight Motion Pro 1 Bulan",
-      "description": "Akun Alight Motion Pro durasi aktif 1 bulan untuk mobile editor. Ekspor tanpa watermark dan buka semua preset.",
+      "description": "Akses Alight Motion Pro 1 bulan untuk buka preset dan ekspor tanpa watermark. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 3000,
       "min": 1,
@@ -341,7 +341,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "Spotify Premium 1 Bulan",
-      "description": "Langganan Spotify Premium durasi 1 bulan. Dengarkan musik tanpa jeda iklan, skip tanpa batas, dan unduh lagu offline.",
+      "description": "Spotify Premium 1 bulan untuk dengar musik tanpa iklan dan unduh lagu. Siapkan email akun Spotify, dengan estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 30000,
       "min": 1,
@@ -368,7 +368,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "Netflix Sharing 1 Bulan",
-      "description": "Akses streaming Netflix durasi 1 bulan tipe profil sharing (1 perangkat per pengguna).",
+      "description": "Profil Netflix sharing aktif 1 bulan untuk satu perangkat, tanpa VPN. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 30000,
       "min": 1,
@@ -399,7 +399,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "Getcontact Premium 1 Bulan",
-      "description": "Akses Getcontact Premium durasi 1 bulan. Cek identitas nomor penelepon dan lihat penanda tag profil.",
+      "description": "Akses Getcontact Premium 1 bulan untuk melihat tag profil dan info nomor penelepon. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 12000,
       "min": 1,
@@ -426,7 +426,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "Zoom Pro 1 Bulan",
-      "description": "Akun Zoom Pro durasi aktif 1 bulan. Meeting tanpa batas 40 menit hingga 100 peserta dan penyimpanan rekaman cloud.",
+      "description": "Akun Zoom Pro aktif 1 bulan untuk rapat hingga 100 peserta dan rekaman cloud. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 15000,
       "min": 1,
@@ -453,7 +453,7 @@
       "category_id": "lisensi-aplikasi",
       "category": "Lisensi Aplikasi",
       "name": "Paket Editor",
-      "description": "Paket bundel hemat: CapCut Pro Private 30 hari + Canva Pro 1 bulan + Alight Motion Pro 1 bulan. Hemat otomatis dari total harga satuan Rp 31.500.",
+      "description": "Paket ini berisi CapCut Pro private 30 hari untuk satu pengguna, Canva Pro 1 bulan, dan Alight Motion Pro 1 bulan. Estimasi proses 10–30 menit pada jam layanan.",
       "priceType": "fixed",
       "price": 28000,
       "min": 1,
@@ -481,7 +481,7 @@
       "category_id": "jasa-edit-foto-video",
       "category": "Jasa Edit Foto & Video",
       "name": "Edit Video & Reels",
-      "description": "Jasa editing video pendek Reels, TikTok, atau Shorts. Alur: kirim brief & materi, dapat penawaran harga & estimasi, pembayaran, pengerjaan & revisi, file final selesai.",
+      "description": "Kami edit video pendek untuk Reels, TikTok, atau Shorts dalam 1–3 hari kerja, termasuk satu revisi sesuai brief. Kirim brief dan bahan video lewat WhatsApp untuk mendapat penawaran.",
       "priceType": "consult",
       "price": 0,
       "min": 1,
@@ -509,7 +509,7 @@
       "category_id": "jasa-edit-foto-video",
       "category": "Jasa Edit Foto & Video",
       "name": "Edit Foto Produk",
-      "description": "Jasa pembersihan background, perapihan warna, dan retouch foto produk katalog olshop. Alur: kirim foto & brief, dapat penawaran harga & estimasi, pembayaran, pengerjaan & revisi, file siap pakai selesai.",
+      "description": "Kami bersihkan background, rapikan warna, dan retouch foto produk dalam 1–2 hari kerja, termasuk satu revisi minor. Kirim foto beresolusi memadai dan brief lewat WhatsApp untuk mendapat penawaran.",
       "priceType": "consult",
       "price": 0,
       "min": 1,
@@ -537,7 +537,7 @@
     {
       "id": "paket-editor",
       "name": "Paket Editor",
-      "description": "CapCut Pro 30 hari + Canva Pro 1 bulan + Alight Motion Pro 1 bulan",
+      "description": "Paket ini berisi CapCut Pro private 30 hari untuk satu pengguna, Canva Pro 1 bulan, dan Alight Motion Pro 1 bulan. Estimasi proses 10–30 menit pada jam layanan.",
       "price": 28000,
       "items": [
         "capcut-pro-30d",
@@ -552,10 +552,10 @@
   "testimonials": [],
   "siteSettings": {
     "warranty": {
-      "intro": "Garansi di halaman ini berlaku kalau nama, isi, dan durasinya masih sama seperti yang tertulis di daftar layanan.",
+      "intro": "Cek syarat dan masa berlaku garansi di kartu layanan yang kamu pesan.",
       "points": [
         {
-          "body": "Layanan growth bergaransi dapat diajukan refill jika mengalami penurunan selama masa garansi aktif.",
+          "body": "Jika jumlahnya turun, ajukan refill selama masa garansi layanan.",
           "title": "Refill dalam masa garansi"
         },
         {
@@ -573,10 +573,10 @@
       ]
     },
     "hero": {
-      "body": "Dari lisensi aplikasi, social media growth, sampai jasa edit foto & video — semuanya bisa dipesan langsung dari halaman ini. Harga tertera di depan, garansi ditulis jelas, tidak ada checkout yang bikin ribet.",
-      "eyebrow": "Studio digital buat kreator, UMKM, dan olshop",
-      "headline": "Konten rapi, follower naik, olshop tetap jalan.",
-      "ctaPrimary": "Lihat daftar layanan",
+      "body": "Pesan lisensi aplikasi dan layanan boost sosmed dari katalog. Untuk edit foto atau video, kirim brief lewat WhatsApp.",
+      "eyebrow": "Yelmora",
+      "headline": "Lisensi aplikasi, boost sosmed, dan jasa edit",
+      "ctaPrimary": "Lihat layanan",
       "highlights": [
         {
           "label": "Harga",
@@ -584,31 +584,31 @@
         },
         {
           "label": "Pembayaran",
-          "value": "Jelas per layanan"
+          "value": "Sesuai layanan"
         },
         {
           "label": "Garansi",
-          "value": "Tulis per layanan"
+          "value": "Tercantum di tiap layanan"
         }
       ],
-      "ctaSecondary": "Chat WhatsApp"
+      "ctaSecondary": "Tanya via WhatsApp"
     },
     "orderSteps": [
       {
-        "body": "Cek harga, durasi, dan garansinya di daftar layanan. Kalau butuh jumlah tertentu, atur jumlahnya.",
+        "body": "Cek harga dan ketentuannya di kartu layanan. Atur jumlah jika tersedia.",
         "title": "Pilih layanan"
       },
       {
-        "body": "Klik tombol Pesan Sekarang, lalu isi nama, nomor WhatsApp, jumlah, dan catatan kebutuhan. Total harga langsung terhitung.",
-        "title": "Isi form pemesanan"
+        "body": "Klik Pesan sekarang dan lengkapi formulir. Untuk jasa edit, kirim brief lewat WhatsApp.",
+        "title": "Isi formulir pesanan"
       },
       {
-        "body": "Pesanan masuk ke daftar kami lengkap dengan kode pesanan. Kami verifikasi ketersediaan dan detail target, lalu kabari lewat WhatsApp.",
-        "title": "Konfirmasi & Proses"
+        "body": "Simpan kode pesanan untuk cek status. Kami cek detail pesanan dan kabari kamu lewat WhatsApp.",
+        "title": "Tunggu konfirmasi"
       }
     ],
     "footer": {
-      "note": "Dibuat untuk kreator, UMKM, dan toko online yang mau urus konten tanpa ribet.",
+      "note": "Lisensi aplikasi, boost sosmed, dan jasa edit foto atau video.",
       "year": 2026
     },
     "sections": [
@@ -635,8 +635,8 @@
       }
     ],
     "brand": "Yelmora",
-    "tagline": "Layanan digital untuk kreator, UMKM, dan olshop",
-    "description": "Yelmora menyediakan jasa social media growth, edit foto & video, serta lisensi aplikasi. Harga terbuka, pesan langsung dari halaman ini.",
+    "tagline": "Lisensi aplikasi, boost sosmed, dan jasa edit",
+    "description": "Pesan lisensi aplikasi atau layanan followers, likes, dan views di Yelmora. Untuk edit foto atau video, konsultasi lewat WhatsApp.",
     "whatsapp": "6285180835846",
     "instagram": "yelmora",
     "siteUrl": "https://namadomain.com",
@@ -644,19 +644,19 @@
     "announcement": "",
     "faq": [
       {
-        "a": "Pilih layanan yang cocok, atur jumlahnya kalau perlu, lalu klik tombol Pesan Sekarang. Isi nama, nomor WhatsApp, jumlah, dan catatan kebutuhan. Pesanan langsung masuk ke daftar kami dengan kode pesanan, dan total harganya sudah dihitung otomatis.",
+        "a": "Pilih layanan, lalu isi formulir untuk mendapat kode pesanan. Untuk jasa edit, konsultasi lewat WhatsApp.",
         "q": "Bagaimana cara pesan?"
       },
       {
-        "a": "Setiap layanan menuliskan estimasi durasinya sendiri, mulai dari instan sampai 3 hari kerja. Durasi yang tertera sudah memperhitungkan hari paling sibuk.",
+        "a": "Cek estimasi proses di kartu layanan yang kamu pilih.",
         "q": "Berapa lama pengerjaannya?"
       },
       {
-        "a": "Kirim catatan revisi lewat WhatsApp. Garansi tertulis di tiap layanan, jadi bebas revisi minor sesuai ketentuan di sana.",
-        "q": "Kalau hasilnya kurang sesuai gimana?"
+        "a": "Kirim catatan revisi lewat WhatsApp. Cek batas revisi di kartu layanan.",
+        "q": "Bagaimana cara minta revisi?"
       },
       {
-        "a": "Transfer bank atau e-wallet. Pembayaran dilakukan sesuai ketentuan pada tiap layanan (di awal untuk lisensi/growth, atau setelah disetujui untuk jasa konsultasi/edit).",
+        "a": "Lisensi aplikasi dan layanan boost sosmed dibayar di awal. Untuk jasa edit, pembayaran setelah penawaran disetujui.",
         "q": "Pembayarannya bagaimana?"
       },
       {
@@ -664,8 +664,8 @@
         "q": "Harga di halaman ini sudah termasuk pajak?"
       },
       {
-        "a": "Bisa. Kirim detail lewat WhatsApp, nanti kami hitung dan kabari berapa biayanya atau bagaimana cara pengerjaannya.",
-        "q": "Bisa request di luar daftar layanan?"
+        "a": "Bisa. Kirim kebutuhanmu lewat WhatsApp untuk mendapat perkiraan biaya.",
+        "q": "Bisa pesan di luar katalog?"
       }
     ],
     "testimonials": []

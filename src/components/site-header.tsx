@@ -8,11 +8,13 @@ import { Brand } from '@/components/brand';
 import { CloseIcon, MenuIcon, WhatsAppIcon } from '@/components/icons';
 import { Shell } from '@/components/shell';
 import { useSite } from '@/components/data-provider';
+import { useTrackOrder } from '@/components/track-order';
 import { anim } from '@/lib/motion-config';
 import { generalMessage, waUrl } from '@/lib/whatsapp';
 
 export function SiteHeader() {
   const site = useSite();
+  const trackOrder = useTrackOrder();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -36,8 +38,8 @@ export function SiteHeader() {
     <header
       className={`sticky top-0 z-50 border-b transition-all duration-300 ${
         scrolled
-          ? 'border-line-300 bg-paper/95 shadow-soft backdrop-blur-xl'
-          : 'border-transparent bg-paper/80 backdrop-blur-sm'
+          ? 'border-line-300 bg-paper shadow-soft'
+          : 'border-transparent bg-paper'
       }`}
     >
       {/* Pengumuman singkat. Kosong = tidak tampil sama sekali. */}
@@ -52,7 +54,7 @@ export function SiteHeader() {
           <Brand height={28} />
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-5 md:flex lg:gap-7">
           {site.nav.map((item) => (
             <AnchorLink
               key={item.href}
@@ -62,6 +64,13 @@ export function SiteHeader() {
               {item.label}
             </AnchorLink>
           ))}
+          <button
+            type="button"
+            onClick={trackOrder.open}
+            className="rounded-md border border-line-300 px-3 py-2 text-sm font-medium whitespace-nowrap text-ink-700 transition-colors hover:border-navy-700 hover:text-ink-900"
+          >
+            Cek pesanan
+          </button>
           <a
             href={waUrl(site.whatsapp, generalMessage(site.brand))}
             target="_blank"
@@ -69,7 +78,7 @@ export function SiteHeader() {
             className="gradient-brand inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-white transition-opacity hover:opacity-90"
           >
             <WhatsAppIcon width={16} height={16} />
-            Pesan via WA
+            Tanya via WhatsApp
           </a>
         </nav>
 
@@ -120,6 +129,16 @@ export function SiteHeader() {
                 {item.label}
               </AnchorLink>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                trackOrder.open();
+              }}
+              className="border-b border-line-200 py-3.5 text-left text-[0.95rem] font-medium text-ink-700"
+            >
+              Cek pesanan
+            </button>
             <a
               href={waUrl(site.whatsapp, generalMessage(site.brand))}
               target="_blank"
@@ -128,7 +147,7 @@ export function SiteHeader() {
               className="gradient-brand mt-4 mb-2 inline-flex items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold text-white"
             >
               <WhatsAppIcon width={16} height={16} />
-              Pesan via WhatsApp
+              Tanya via WhatsApp
             </a>
             </nav>
           </m.div>

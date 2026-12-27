@@ -28,6 +28,7 @@ const testimonials: { name: string; role: string; quote: string }[] = [];
  */
 const sectionList: SiteSection[] = [
   { id: 'layanan', label: 'Layanan' },
+  { id: 'paket-hemat', label: 'Paket Hemat', nav: false },
   { id: 'cara-order', label: 'Cara Order' },
   { id: 'garansi', label: 'Garansi' },
   { id: 'faq', label: 'FAQ' },
@@ -47,13 +48,26 @@ export const site = {
   /** GANTI: username Instagram tanpa "@". */
   instagram: 'yelmora.dev',
 
-  tagline: 'Layanan digital untuk kreator, UMKM, dan olshop',
+  /**
+   * Metode pembayaran yang benar-benar diterima.
+   *
+   * Isi HANYA metode yang memang dipakai — jangan mengarang. Kalau array ini
+   * kosong, bagian metode pembayaran tidak tampil sama sekali (di form order
+   * maupun di footer).
+   *
+   * Bisa juga diisi dari Supabase (Table Editor → site_settings → key
+   * "paymentMethods"), nilainya harus berupa array JSON, contoh:
+   *   ["Transfer Bank", "QRIS", "GoPay"]
+   */
+  paymentMethods: [] as string[],
+
+  tagline: 'Lisensi aplikasi, boost sosmed, dan jasa edit',
 
   /** Pengumuman singkat (mis. "Diskon 20% sampai akhir bulan"). Kosong = tidak tampil. */
   announcement: '',
 
   description:
-    'Yelmora menyediakan jasa social media growth, edit foto & video, serta lisensi aplikasi. Harga terbuka, pesan langsung dari halaman ini.',
+    'Pesan lisensi aplikasi atau layanan followers, likes, dan views di Yelmora. Untuk edit foto atau video, konsultasi lewat WhatsApp.',
 
   /** GANTI: dipakai di footer & meta. */
   addressLine: 'Bandung, Indonesia',
@@ -67,37 +81,37 @@ export const site = {
     .map((section) => ({ label: section.label, href: `#${section.id}` })),
 
   hero: {
-    eyebrow: 'Studio digital buat kreator, UMKM, dan olshop',
-    headline: 'Konten rapi, follower naik, olshop tetap jalan.',
-    body: 'Dari lisensi aplikasi, social media growth, sampai jasa edit foto & video — semuanya bisa dipesan langsung dari halaman ini. Harga tertera di depan, garansi ditulis jelas, tidak ada checkout yang bikin ribet.',
-    ctaPrimary: 'Lihat daftar layanan',
-    ctaSecondary: 'Chat WhatsApp',
+    eyebrow: 'Yelmora',
+    headline: 'Lisensi aplikasi, boost sosmed, dan jasa edit',
+    body: 'Pesan lisensi aplikasi dan layanan boost sosmed dari katalog. Untuk edit foto atau video, kirim brief lewat WhatsApp.',
+    ctaPrimary: 'Lihat layanan',
+    ctaSecondary: 'Tanya via WhatsApp',
     /** Tiga poin ringkas di bawah hero. */
     highlights: [
       { label: 'Harga', value: 'Tertera di halaman ini' },
-      { label: 'Pembayaran', value: 'Setelah hasil disetujui' },
-      { label: 'Garansi', value: 'Tulis per layanan' },
+      { label: 'Pembayaran', value: 'Sesuai layanan' },
+      { label: 'Garansi', value: 'Tercantum di tiap layanan' },
     ],
   },
 
   orderSteps: [
     {
       title: 'Pilih layanan',
-      body: 'Cek harga, durasi, dan garansinya di daftar layanan. Kalau butuh jumlah tertentu, atur jumlahnya.',
+      body: 'Cek harga dan ketentuannya di kartu layanan. Atur jumlah jika tersedia.',
     },
     {
-      title: 'Isi form pemesanan',
-      body: 'Klik tombol Pesan Sekarang, lalu isi nama, nomor WhatsApp, jumlah, dan catatan kebutuhan. Total harga langsung terhitung.',
+      title: 'Isi formulir pesanan',
+      body: 'Klik Pesan sekarang dan lengkapi formulir. Untuk jasa edit, kirim brief lewat WhatsApp.',
     },
     {
-      title: 'Konfirmasi & Proses',
-      body: 'Pesanan masuk ke daftar kami lengkap dengan kode pesanan. Kami verifikasi ketersediaan dan detail target, lalu kabari lewat WhatsApp.',
+      title: 'Tunggu konfirmasi',
+      body: 'Simpan kode pesanan untuk cek status. Kami cek detail pesanan dan kabari kamu lewat WhatsApp.',
     },
   ],
 
   warranty: {
     intro:
-      'Garansi di halaman ini berlaku kalau nama, isi, dan durasinya masih sama seperti yang tertulis di daftar layanan.',
+      'Cek syarat dan masa berlaku garansi di kartu layanan yang kamu pesan.',
     points: [
       {
         title: 'Revisi sesuai catatan layanan',
@@ -113,7 +127,7 @@ export const site = {
       },
       {
         title: 'Harga di halaman ini perkiraan',
-        body: 'Harga final dikonfirmasi lewat WhatsApp sebelum pengerjaan dimulai. Tidak ada biaya tersembunyi.',
+        body: 'Harga final dikonfirmasi lewat WhatsApp sebelum pengerjaan dimulai.',
       },
       {
         title: 'Data pelanggan tidak disimpan',
@@ -125,34 +139,34 @@ export const site = {
   faq: [
     {
       q: 'Bagaimana cara pesan?',
-      a: 'Pilih layanan yang cocok, atur jumlahnya kalau perlu, lalu klik tombol Pesan Sekarang. Isi nama, nomor WhatsApp, jumlah, dan catatan kebutuhan. Pesanan langsung masuk ke daftar kami dengan kode pesanan, dan total harganya sudah dihitung otomatis.',
+      a: 'Pilih layanan, lalu isi formulir untuk mendapat kode pesanan. Untuk jasa edit, konsultasi lewat WhatsApp.',
     },
     {
       q: 'Berapa lama pengerjaannya?',
-      a: 'Setiap layanan menuliskan estimasi durasinya sendiri, mulai dari instan sampai 3 hari kerja. Durasi yang tertera sudah memperhitungkan hari paling sibuk.',
+      a: 'Cek estimasi proses di kartu layanan yang kamu pilih.',
     },
     {
-      q: 'Kalau hasilnya kurang sesuai gimana?',
-      a: 'Kirim catatan revisi lewat WhatsApp. Garansi tertulis di tiap layanan, jadi bebas revisi minor sesuai ketentuan di sana.',
+      q: 'Bagaimana cara minta revisi?',
+      a: 'Kirim catatan revisi lewat WhatsApp. Cek batas revisi di kartu layanan.',
     },
     {
       q: 'Pembayarannya bagaimana?',
-      a: 'Transfer bank atau e-wallet. Pembayaran dilakukan sesuai ketentuan pada tiap layanan (di awal untuk lisensi/growth, atau setelah disetujui untuk jasa konsultasi/edit).',
+      a: 'Lisensi aplikasi dan layanan boost sosmed dibayar di awal. Untuk jasa edit, pembayaran setelah penawaran disetujui.',
     },
     {
       q: 'Harga di halaman ini sudah termasuk pajak?',
       a: 'Belum. Harga yang tertera adalah harga layanan. Biaya transfer/admin ditambahkan kalau memang diperlukan, dan sudah dikonfirmasi dulu sebelum bayar.',
     },
     {
-      q: 'Bisa request di luar daftar layanan?',
-      a: 'Bisa. Kirim detail lewat WhatsApp, nanti kami hitung dan kabari berapa biayanya atau bagaimana cara pengerjaannya.',
+      q: 'Bisa pesan di luar katalog?',
+      a: 'Bisa. Kirim kebutuhanmu lewat WhatsApp untuk mendapat perkiraan biaya.',
     },
   ],
 
   testimonials,
 
   footer: {
-    note: 'Dibuat untuk kreator, UMKM, dan toko online yang mau urus konten tanpa ribet.',
+    note: 'Lisensi aplikasi, boost sosmed, dan jasa edit foto atau video.',
     /** GANTI: tahun outro. */
     year: new Date().getFullYear(),
   },

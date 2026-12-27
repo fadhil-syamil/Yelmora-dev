@@ -1,3 +1,4 @@
+import { bundles as staticBundles, type Bundle } from '@/data/bundles';
 import { services as staticServices, type Service } from '@/data/services';
 import { site as staticSite, type SiteSection } from '@/data/site';
 import snapshotJson from '@/data/snapshot.json';
@@ -17,6 +18,7 @@ import snapshotJson from '@/data/snapshot.json';
  */
 
 export type { Service, SiteSection };
+export type { Bundle };
 
 export type SnapshotService = Omit<Service, 'image'> & {
   category_id?: string | null;
@@ -31,20 +33,22 @@ export type SnapshotService = Omit<Service, 'image'> & {
   image?: string | null;
 };
 
+export type SnapshotBundle = {
+  id: string;
+  name: string;
+  description?: string;
+  price?: number;
+  items?: unknown[];
+  sort_order?: number;
+  active?: boolean;
+};
+
 export type Snapshot = {
   generatedAt: string | null;
   source: string;
   categories: { id: string; name: string; description?: string; sort_order?: number; active?: boolean }[];
   services: SnapshotService[];
-  bundles: {
-    id: string;
-    name: string;
-    description?: string;
-    price?: number;
-    items?: unknown[];
-    sort_order?: number;
-    active?: boolean;
-  }[];
+  bundles: SnapshotBundle[];
   portfolioItems: {
     id: string;
     title: string;
@@ -60,7 +64,7 @@ export type Snapshot = {
 
 /** Bentuk data yang dipakai seluruh komponen (tidak berubah). */
 export type AppSite = typeof staticSite;
-export type AppData = { site: AppSite; services: Service[] };
+export type AppData = { site: AppSite; services: Service[]; bundles: Bundle[] };
 
 const snapshot = snapshotJson as unknown as Snapshot;
 
@@ -84,6 +88,19 @@ function toService(row: SnapshotService): Service {
     needsInfo: row.needsInfo ?? row.needs_info ?? '',
     processingHours: row.processingHours ?? row.processing_hours ?? '',
     ...(row.image ? { image: row.image } : {}),
+  };
+}
+
+function toBundle(row: SnapshotBundle): Bundle {
+  const items = Array.isArray(row.items) ? row.items.map(String) : [];
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description ?? '',
+    price: row.price ?? 0,
+    items,
+    sortOrder: row.sort_order ?? 0,
+    active: row.active ?? true,
   };
 }
 
@@ -202,6 +219,10 @@ export function applyRemote(snap: Snapshot): AppData {
     .filter((row) => row.active !== false)
     .map(toService);
 
+  const bundles = (snap.bundles ?? [])
+    .filter((row) => row.active !== false)
+    .map(toBundle);
+
   const settings = { ...snap.siteSettings };
   if (!isUsable(settings.testimonials) && snap.testimonials?.length) {
     settings.testimonials = snap.testimonials;
@@ -210,6 +231,7 @@ export function applyRemote(snap: Snapshot): AppData {
   return {
     site: mergeSite(staticSite, settings),
     services: services.length > 0 ? services : staticServices,
+    bundles: bundles.length > 0 ? bundles : staticBundles,
   };
 }
 
@@ -225,12 +247,34 @@ export function getInitialData(): AppData {
   } catch {
     // snapshot tidak bisa dibaca → pakai data statis
   }
-  return { site: staticSite, services: staticServices };
+  return { site: staticSite, services: staticServices, bundles: staticBundles };
 }
 
 /** Layanan yang tampil (active = true). */
 export function selectActive(services: Service[]): Service[] {
   return services.filter((service) => service.active);
+}
+
+/** Paket hemat yang tampil (active = true). */
+export function selectActiveBundles(bundles: Bundle[]): Bundle[] {
+  return bundles
+    .filter((bundle) => bundle.active)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+/**
+ * Penghematan paket: selisih antara total harga layanan penyusun (yang
+ * aktif) dan harga paket. Kalau tidak bisa dihitung, 0.
+ */
+export function bundleSavings(bundle: Bundle, services: Service[]): number {
+  const members = bundle.items
+    .map((id) => services.find((service) => service.id === id))
+    .filter((service): service is Service => Boolean(service && service.active));
+
+  if (members.length === 0) return 0;
+
+  const total = members.reduce((sum, service) => sum + service.price, 0);
+  return Math.max(0, total - bundle.price);
 }
 
 /** Nama kategori unik, sesuai urutan layanan. */
@@ -245,7 +289,7 @@ export function selectPopular(services: Service[]): Service[] {
 
 /** Data statis murni (dipakai kalau snapshot kosong). */
 export function getStaticData(): AppData {
-  return { site: staticSite, services: staticServices };
+  return { site: staticSite, services: staticServices, bundles: staticBundles };
 }
 
 /** Kapan snapshot terakhir dibuat (untuk info di README / debug). */

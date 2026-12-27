@@ -32,7 +32,7 @@ export const services: Service[] = [
     category: 'Social Media Growth',
     name: 'IG Followers',
     description:
-      'Layanan penambahan followers Instagram. Akun target wajib bersifat publik dan tidak boleh mengganti username selama proses pesanan berjalan. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.',
+      'Tambah followers Instagram dalam 1–24 jam, dengan refill selama masa garansi jika jumlahnya turun. Akun harus publik dan username tetap sama selama proses.',
     priceType: 'per1000',
     price: 17000,
     min: 100,
@@ -55,7 +55,7 @@ export const services: Service[] = [
     category: 'Social Media Growth',
     name: 'IG Likes',
     description:
-      'Layanan likes untuk postingan Instagram. Postingan target wajib publik. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.',
+      'Tambah likes pada postingan Instagram publik dalam 1–12 jam. Jika jumlahnya turun, refill berlaku selama masa garansi.',
     priceType: 'per1000',
     price: 14000,
     min: 100,
@@ -74,7 +74,7 @@ export const services: Service[] = [
     category: 'Social Media Growth',
     name: 'IG Views',
     description:
-      'Layanan penambahan views untuk video atau Reels Instagram. Video target harus publik. Layanan views bersifat langsung tanpa garansi refill.',
+      'Tambah views pada video atau Reels Instagram publik dalam 1–6 jam. Layanan ini tanpa garansi refill.',
     priceType: 'per1000',
     price: 1000,
     min: 5000,
@@ -93,7 +93,7 @@ export const services: Service[] = [
     category: 'Social Media Growth',
     name: 'TikTok Followers',
     description:
-      'Layanan penambahan followers akun TikTok. Akun target wajib publik dan tidak di-private selama proses. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.',
+      'Tambah followers TikTok dalam 1–24 jam, dengan refill selama masa garansi jika jumlahnya turun. Akun harus publik dan username tetap sama selama proses.',
     priceType: 'per1000',
     price: 62000,
     min: 100,
@@ -116,7 +116,7 @@ export const services: Service[] = [
     category: 'Social Media Growth',
     name: 'TikTok Likes',
     description:
-      'Layanan likes untuk konten video TikTok. Video target wajib publik. Hasil dapat mengalami penurunan dan refill hanya berlaku dalam masa garansi.',
+      'Tambah likes pada video TikTok publik dalam 1–12 jam. Jika jumlahnya turun, refill berlaku selama masa garansi.',
     priceType: 'per1000',
     price: 28000,
     min: 100,
@@ -135,7 +135,7 @@ export const services: Service[] = [
     category: 'Social Media Growth',
     name: 'TikTok Views',
     description:
-      'Layanan penambahan views video TikTok. Video target wajib publik. Layanan views bersifat langsung tanpa garansi refill.',
+      'Tambah views pada video TikTok publik dalam 1–6 jam. Layanan ini tanpa garansi refill.',
     priceType: 'per1000',
     price: 2500,
     min: 2000,
@@ -154,7 +154,7 @@ export const services: Service[] = [
     category: 'Social Media Growth',
     name: 'YouTube Views',
     description:
-      'Layanan penambahan views video YouTube. Video target wajib publik dan tidak memiliki batasan penayangan. Refill berlaku sesuai ketentuan layanan.',
+      'Tambah views YouTube dalam 1–48 jam untuk video publik tanpa batasan tayang dan dengan embedding aktif. Refill mengikuti ketentuan layanan.',
     priceType: 'per1000',
     price: 23000,
     min: 1000,
@@ -175,7 +175,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'CapCut Pro Private 7 Hari',
     description:
-      'Akun CapCut Pro tipe private (1 akun 1 pengguna) durasi 7 hari. Akses fitur editing premium tanpa watermark.',
+      'Akun CapCut Pro private aktif 7 hari untuk satu pengguna, dengan fitur edit tanpa watermark. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 6500,
     min: 1,
@@ -194,7 +194,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'CapCut Pro Private 30 Hari',
     description:
-      'Akun CapCut Pro tipe private (1 akun 1 pengguna) durasi 30 hari. Akses lengkap fitur pro dan cloud editing.',
+      'Akun CapCut Pro private aktif 30 hari untuk satu pengguna, termasuk fitur Pro dan cloud editing. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 24000,
     min: 1,
@@ -213,7 +213,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'Canva Pro 1 Bulan',
     description:
-      'Akses Canva Pro durasi 1 bulan via undangan tim / akun. Akses jutaan aset premium, template, dan brand kit.',
+      'Akses Canva Pro 1 bulan lewat undangan tim atau akun, termasuk template dan aset Pro. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 4500,
     min: 1,
@@ -232,7 +232,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'Alight Motion Pro 1 Bulan',
     description:
-      'Akun Alight Motion Pro durasi aktif 1 bulan untuk mobile editor. Ekspor tanpa watermark dan buka semua preset.',
+      'Akses Alight Motion Pro 1 bulan untuk buka preset dan ekspor tanpa watermark. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 3000,
     min: 1,
@@ -251,7 +251,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'Spotify Premium 1 Bulan',
     description:
-      'Langganan Spotify Premium durasi 1 bulan. Dengarkan musik tanpa jeda iklan, skip tanpa batas, dan unduh lagu offline.',
+      'Spotify Premium 1 bulan untuk dengar musik tanpa iklan dan unduh lagu. Siapkan email akun Spotify, dengan estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 30000,
     min: 1,
@@ -271,7 +271,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'Netflix Sharing 1 Bulan',
     description:
-      'Akses streaming Netflix durasi 1 bulan tipe profil sharing (1 perangkat per pengguna).',
+      'Profil Netflix sharing aktif 1 bulan untuk satu perangkat, tanpa VPN. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 30000,
     min: 1,
@@ -295,7 +295,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'Getcontact Premium 1 Bulan',
     description:
-      'Akses Getcontact Premium durasi 1 bulan. Cek identitas nomor penelepon dan lihat penanda tag profil.',
+      'Akses Getcontact Premium 1 bulan untuk melihat tag profil dan info nomor penelepon. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 12000,
     min: 1,
@@ -314,7 +314,7 @@ export const services: Service[] = [
     category: 'Lisensi Aplikasi',
     name: 'Zoom Pro 1 Bulan',
     description:
-      'Akun Zoom Pro durasi aktif 1 bulan. Meeting tanpa batas 40 menit hingga 100 peserta dan penyimpanan rekaman cloud.',
+      'Akun Zoom Pro aktif 1 bulan untuk rapat hingga 100 peserta dan rekaman cloud. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 15000,
     min: 1,
@@ -330,12 +330,15 @@ export const services: Service[] = [
   },
 
   // ---------------------------------------------------------------- Paket Bundling
+  // NON-AKTIF: paket ini sekarang ditampilkan lewat section "Paket Hemat"
+  // (tabel `bundles`), jadi versi layanan ini dimatikan supaya tidak
+  // tampil dua kali di katalog.
   {
     id: 'paket-editor',
     category: 'Lisensi Aplikasi',
     name: 'Paket Editor',
     description:
-      'Paket bundel hemat: CapCut Pro Private 30 hari + Canva Pro 1 bulan + Alight Motion Pro 1 bulan. Hemat otomatis dari total harga satuan Rp 31.500.',
+      'Paket ini berisi CapCut Pro private 30 hari untuk satu pengguna, Canva Pro 1 bulan, dan Alight Motion Pro 1 bulan. Estimasi proses 10–30 menit pada jam layanan.',
     priceType: 'fixed',
     price: 28000,
     min: 1,
@@ -343,8 +346,8 @@ export const services: Service[] = [
     eta: '10–30 menit',
     warranty: 'Ganti atau refund jika gagal login selama masa aktif, sesuai ketentuan',
     badges: ['Paket Hemat', 'Populer'],
-    popular: true,
-    active: true,
+    popular: false,
+    active: false,
     payment: 'di awal',
     rules: ['Garansi ganti/refund jika gagal login selama masa aktif'],
     processingHours: '08.00-22.00 WIB',
@@ -356,7 +359,7 @@ export const services: Service[] = [
     category: 'Jasa Edit Foto & Video',
     name: 'Edit Video & Reels',
     description:
-      'Jasa editing video pendek Reels, TikTok, atau Shorts. Alur: kirim brief & materi, dapat penawaran harga & estimasi, pembayaran, pengerjaan & revisi, file final selesai.',
+      'Kami edit video pendek untuk Reels, TikTok, atau Shorts dalam 1–3 hari kerja, termasuk satu revisi sesuai brief. Kirim brief dan bahan video lewat WhatsApp untuk mendapat penawaran.',
     priceType: 'consult',
     price: 0,
     min: 1,
@@ -375,7 +378,7 @@ export const services: Service[] = [
     category: 'Jasa Edit Foto & Video',
     name: 'Edit Foto Produk',
     description:
-      'Jasa pembersihan background, perapihan warna, dan retouch foto produk katalog olshop. Alur: kirim foto & brief, dapat penawaran harga & estimasi, pembayaran, pengerjaan & revisi, file siap pakai selesai.',
+      'Kami bersihkan background, rapikan warna, dan retouch foto produk dalam 1–2 hari kerja, termasuk satu revisi minor. Kirim foto beresolusi memadai dan brief lewat WhatsApp untuk mendapat penawaran.',
     priceType: 'consult',
     price: 0,
     min: 1,

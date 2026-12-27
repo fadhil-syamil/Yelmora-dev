@@ -1,30 +1,34 @@
 import type { Service } from '@/data/services';
 
+/** Bentuk minimum yang dipakai helper format ini. */
+type QuantityShape = { priceType: Service['priceType']; max: number };
+type RangeShape = { priceType: Service['priceType']; min: number; max: number };
+
 export const formatIDR = (value: number) =>
   `Rp ${Math.round(value).toLocaleString('id-ID')}`;
 
 /** Satuan harga yang tampil di kartu layanan. */
-export function unitLabel(service: Service): string {
+export function unitLabel(service: QuantityShape): string {
   if (service.priceType === 'consult') return '';
   if (service.priceType === 'per1000') return 'per 1.000 unit';
   return service.max > 1 ? 'per unit' : 'per pesanan';
 }
 
 /** Label kolom jumlah di form/kartu. */
-export function qtyLabel(service: Service): string {
+export function qtyLabel(service: QuantityShape): string {
   if (service.priceType === 'consult') return '';
   if (service.priceType === 'per1000') return 'Jumlah pesanan (unit)';
   return service.max > 1 ? 'Jumlah pesanan' : '';
 }
 
 /** True kalau layanan ini butuh input jumlah (consult tidak butuh). */
-export function needsQuantity(service: Service): boolean {
+export function needsQuantity(service: QuantityShape): boolean {
   if (service.priceType === 'consult') return false;
   return service.priceType === 'per1000' || service.max > 1;
 }
 
 /** Ringkasan jumlah untuk pesan WhatsApp. */
-export function qtySummary(service: Service, qty: number): string {
+export function qtySummary(service: QuantityShape, qty: number): string {
   if (service.priceType === 'consult') return 'Konsultasi';
   if (service.priceType === 'per1000') {
     return `${qty.toLocaleString('id-ID')} unit`;
@@ -37,7 +41,7 @@ export function qtySummary(service: Service, qty: number): string {
  * Pilihan cepat jumlah pesanan. Dihitung dari rentang min/max layanan
  * supaya tidak pernah memunculkan tombol yang semuanya di luar jangkauan.
  */
-export function quickAmounts(service: Service): number[] {
+export function quickAmounts(service: RangeShape): number[] {
   const { min, max } = service;
   if (max <= min) return [];
 

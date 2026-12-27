@@ -22,11 +22,11 @@ export function Faq() {
             </p>
             <SplitReveal className="mt-4">
               <h2 className="text-h2 font-display text-ink-900">
-                Yang <span className="font-serif italic">sering</span> ditanyain.
+                Pertanyaan umum
               </h2>
             </SplitReveal>
             <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-ink-600" data-reveal="">
-              Kalau jawabannya belum ada di sini, langsung chat aja — biasanya dibalas di hari yang sama.
+              Kalau masih ada pertanyaan, hubungi kami lewat WhatsApp.
             </p>
           </div>
 

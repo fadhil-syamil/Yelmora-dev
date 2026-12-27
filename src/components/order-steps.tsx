@@ -70,18 +70,17 @@ export function OrderSteps() {
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <p className="text-eyebrow font-semibold uppercase text-cyan-300" data-reveal="">
-                Alur pemesanan
+                Pemesanan
               </p>
               <SplitReveal className="mt-4">
                 <h2 className="text-h2 font-display text-on-navy">
-                  Tiga <span className="font-serif italic">langkah</span>, tanpa checkout.
+                  Cara pesan
                 </h2>
               </SplitReveal>
             </div>
             <div className="lg:col-span-5 lg:pt-9" data-reveal="">
               <p className="text-[0.9375rem] leading-relaxed text-on-navy-dim">
-                Nggak ada akun yang harus dibuat, nggak ada password yang harus diingat. Semua lewat chat,
-                dan yang penting: harga dan durasinya sudah tertulis.
+                Lihat harga dan estimasi proses di kartu layanan sebelum memesan.
               </p>
             </div>
           </div>

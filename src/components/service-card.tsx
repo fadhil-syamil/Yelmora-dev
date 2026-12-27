@@ -11,6 +11,7 @@ import type { Service } from '@/data/services';
 import { categoryStyle, hasThumbnail } from '@/lib/category-style';
 import { formatIDR, needsQuantity, qtyLabel, unitLabel } from '@/lib/format';
 import { anim } from '@/lib/motion-config';
+import { serviceTarget } from '@/lib/order-target';
 import { useAnimatedNumber } from '@/lib/use-animated-number';
 import { consultMessage, waUrl } from '@/lib/whatsapp';
 
@@ -25,7 +26,7 @@ export function ServiceCard({ service, index = 0 }: Props) {
   const inputId = useId();
   const showQuantity = needsQuantity(service);
   const style = categoryStyle(service.category);
-  const popular = service.badges.some((badge) => badge.toLowerCase() === 'populer');
+  const badges = service.badges.filter((badge) => !/^(?:ai[- ]powered|new|baru|populer)$/i.test(badge.trim()));
 
   const [raw, setRaw] = useState(String(service.min));
   const [orderOpen, setOrderOpen] = useState(false);
@@ -79,13 +80,9 @@ export function ServiceCard({ service, index = 0 }: Props) {
       }}
       viewport={{ once: true, amount: 0.12 }}
       whileHover={{ y: -4, transition: anim.spring }}
-      className={`flex rounded-lg ${
-        popular
-          ? 'bg-[linear-gradient(135deg,#04387E_0%,#09AEF4_45%,#07DDF7_100%)] p-px'
-          : 'border border-line-300'
-      }`}
+      className="flex rounded-lg border border-line-300"
     >
-      <article className="relative flex w-full flex-col overflow-hidden rounded-[11px] bg-white">
+      <article className="relative flex w-full flex-col overflow-hidden rounded-lg bg-white">
         {/* garis aksen muncul saat hover */}
         <span
           aria-hidden
@@ -124,20 +121,14 @@ export function ServiceCard({ service, index = 0 }: Props) {
               <span className="text-on-navy-dim">{service.category}</span>
             </span>
 
-            <div className="flex shrink-0 flex-nowrap gap-1.5">
-              {service.badges.map((badge) => (
-                <span
-                  key={badge}
-                  className={`rounded-sm border px-1.5 py-1 text-[0.625rem] font-semibold tracking-[0.1em] whitespace-nowrap uppercase ${
-                    badge.toLowerCase() === 'populer'
-                      ? 'border-navy-800/40 text-navy-800'
-                      : 'border-line-300 text-ink-500'
-                  }`}
-                >
-                  {badge}
-                </span>
-              ))}
-            </div>
+            {badges.map((badge) => (
+              <span
+                key={badge}
+                className="rounded-sm border border-line-300 px-1.5 py-1 text-[0.625rem] font-semibold tracking-[0.1em] uppercase text-ink-500"
+              >
+                {badge}
+              </span>
+            ))}
           </div>
 
           <h3 className="mt-3.5 font-display text-[1.1875rem] font-semibold text-ink-900">
@@ -302,7 +293,7 @@ export function ServiceCard({ service, index = 0 }: Props) {
                 whileTap={{ scale: 0.97 }}
                 className="gradient-brand inline-flex w-full items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                Pesan Sekarang
+                Pesan sekarang
               </m.button>
             )}
           </div>
@@ -310,7 +301,7 @@ export function ServiceCard({ service, index = 0 }: Props) {
       </article>
 
       <OrderModal
-        service={service}
+        target={serviceTarget(service)}
         initialQty={qty}
         open={orderOpen}
         onClose={() => setOrderOpen(false)}

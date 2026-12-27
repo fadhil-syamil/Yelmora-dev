@@ -8,11 +8,11 @@ import {
   ORDER_STATUSES,
   STATUS_BADGE_CLASS,
   STATUS_LABEL,
-  type OrderRow,
   type OrderStatus,
-} from '@/lib/orders';
+} from '@/lib/order-status';
+import { type OrderRow } from '@/lib/orders';
 import { adminOrderMessage, waUrl } from '@/lib/whatsapp';
-import { WhatsAppIcon } from '@/components/icons';
+import { ClockIcon, ShieldIcon, WhatsAppIcon } from '@/components/icons';
 
 // Types
 type ServiceRow = {
@@ -616,7 +616,7 @@ export default function AdminPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-navy-950 text-on-navy">
         <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-sky-400 border-t-transparent mb-3" />
+          <div className="inline-block h-8 w-8 motion-safe:animate-spin rounded-full border-4 border-sky-400 border-t-transparent mb-3" />
           <p className="text-sm text-on-navy-dim">Memuat dashboard admin...</p>
         </div>
       </div>
@@ -716,7 +716,7 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full bg-sky-400 animate-pulse" />
+              <span className="h-3 w-3 rounded-full bg-sky-400" />
               Yelmora
             </span>
             <span className="rounded bg-sky-400/10 px-2 py-0.5 text-xs font-semibold text-sky-400">
@@ -860,8 +860,14 @@ export default function AdminPage() {
                             </div>
                           </td>
                           <td className="px-4 py-3 text-xs">
-                            <div>⏱ {item.eta || '-'}</div>
-                            <div className="text-on-navy-dim">🛡 {item.warranty || '-'}</div>
+                            <div className="flex items-center gap-1.5">
+                              <ClockIcon width={14} height={14} className="shrink-0" />
+                              {item.eta || '-'}
+                            </div>
+                            <div className="mt-1 flex items-center gap-1.5 text-on-navy-dim">
+                              <ShieldIcon width={14} height={14} className="shrink-0" />
+                              {item.warranty || '-'}
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-center">
                             <button
@@ -872,7 +878,7 @@ export default function AdminPage() {
                                   : 'bg-navy-800 text-on-navy-dim border border-navy-700'
                               }`}
                             >
-                              {item.popular ? '★ Populer' : 'Biasa'}
+                              {item.popular ? 'Populer' : 'Biasa'}
                             </button>
                           </td>
                           <td className="px-4 py-3 text-center">
